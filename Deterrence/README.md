@@ -10,7 +10,7 @@ Read the [illustrated guide](Deterrence-Guide.html), [editable guide](Deterrence
 
 | Meter | Contribution |
 | --- | --- |
-| Remains | Hostile bodies, including burials, maintain combat-power value; each removed body fades separately. Kept locally harvested prisoner organs maintain current market value x 0.75 by default, with no extra stock-loss tail. |
+| Remains | Hostile bodies, including burials, maintain combat-power value; each removed body fades separately. Kept locally harvested prisoner organs maintain current market value x 0.75 by default, with no extra stock-loss tail. Turrets and traps maintain market value x 1 while they stand. |
 | Reputation | Hostile deaths, prisoner surgeries and executions, and an optional positive Ideology ritual reward add one-time gains to one shared fading balance. Each positive gain renews its fade. |
 | Hazards | Pollution, toxic hazards, hostile hives, and outdoor extremes accumulate separately with diminishing returns, then fade. Repeated fallout resumes its surviving typed balance. |
 

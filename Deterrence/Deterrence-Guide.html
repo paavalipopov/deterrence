@@ -31,7 +31,7 @@
 <p>Choose any combination inside a branch. All three branches and the vanilla filters must allow the body. Use <strong>None</strong> to reject every humanlike corpse at an ordinary destination. An explicit grave assignment reserves the grave for its assigned pawn even with <strong>None</strong> selected. Copy and paste storage settings to apply the same rules elsewhere.</p>
 <h2>Three meters</h2>
 <div class="table-wrap"><table><thead><tr><th>Meter</th><th>How it works</th><th>When the source ends</th></tr></thead><tbody>
-<tr><td><strong>Remains</strong></td><td>Bodies maintain a fixed amount, and the colony&#x27;s total passes through the hazard growth curve, so large graveyards count less per body. Kept prisoner organs maintain a fraction of their current market value.</td><td>Each removed body fades its marginal contribution separately. Organ-stock value ends on removal, without another tail.</td></tr>
+<tr><td><strong>Remains</strong></td><td>Bodies maintain a fixed amount, and the colony&#x27;s total passes through the hazard growth curve, so large graveyards count less per body. Kept prisoner organs maintain a fraction of their current market value, and turrets and traps their full market value.</td><td>Each removed body fades its marginal contribution separately. Organ-stock value ends on removal, without another tail.</td></tr>
 <tr><td><strong>Reputation</strong></td><td>A qualifying death, prisoner surgery or execution, or ritual adds a one-time gain to one shared balance.</td><td>Fading starts immediately. Every positive gain adds to what remains and restarts the shared fade.</td></tr>
 <tr><td><strong>Hazards</strong></td><td>Pollution, toxic conditions, hostile hives, and outdoor extremes accumulate with diminishing returns.</td><td>Each source type fades separately after its exposure ends.</td></tr>
 </tbody></table></div>
@@ -45,6 +45,7 @@
 </tbody></table></div>
 <p>Ordinary hunted animals do not qualify. Existing settings are preserved: to lower an older animal weight, use <strong>Remains &gt; Animal remains &gt; Low (1) &gt; Apply &amp; save</strong>. Amounts also accept typing, sliders, and minus/plus buttons. The body switch is independent of Reputation.</p>
 <p>New natural organs harvested locally from prisoners are marked and count while kept: <strong>market value x 0.75</strong> by default. Adjust this from 0 to 5 under <strong>Kept prisoner organs</strong>. Bought or old unmarked organs do not qualify. Selling, using, destroying, or removing stock ends this portion on refresh. The harvest&#x27;s separate Reputation gain keeps fading.</p>
+<p>Your turrets, including mortars, and traps count while they stand: <strong>market value x 1</strong> by default. Adjust this from 0 to 5 under <strong>Turrets and traps</strong>. The game counts buildings at half value in threat wealth, so 0.5 cancels their own contribution and 1 deters more than they add. Walls, sandbags and embrasures do not count. Destroying or removing a defense ends its portion on refresh.</p>
 <h2>Reputation: one shared memory</h2>
 <div class="table-wrap"><table><thead><tr><th>Act</th><th>Default gain</th></tr></thead><tbody>
 <tr><td>Hostile death</td><td>Combat power x 5; humans also include original weapons/apparel value</td></tr>

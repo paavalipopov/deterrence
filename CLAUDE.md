@@ -48,6 +48,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     - Built-in Smart preset: waster pirates ignore pollution and toxic hazards, insects ignore remains and reputation, mechanoids ignore hazards.
     - Faction profiles also size infestations (Insect) and mech clusters and crashed ship parts (Mechanoid).
     - Remains pass the total of kept bodies through the hazard growth curve. A removed body fades its marginal contribution.
+    - Turrets and traps count under Remains: market value x 1 while they stand, ending when removed, like organ stock.
     - Options define r = Threat / Base per arriving faction (profile plus Remains > Weight of own dead). Wanderers use the colony's r.
     - Deter outsider arrivals: rate = vanilla x (1 - s (1 - r)^p), with s for raids and s for traders and visitors, and a shared p.
     - Raiders retreat sooner: retreat threshold = vanilla threshold x (1 - s (1 - r)^p), where the vanilla threshold is 40-70%.

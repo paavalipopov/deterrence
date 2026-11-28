@@ -43,7 +43,7 @@ Choose any combination inside a branch. All three branches and the vanilla filte
 
 | Meter | How it works | When the source ends |
 | --- | --- | --- |
-| **Remains** | Bodies maintain a fixed amount, and the colony's total passes through the hazard growth curve, so large graveyards count less per body. Kept prisoner organs maintain a fraction of their current market value. | Each removed body fades its marginal contribution separately. Organ-stock value ends on removal, without another tail. |
+| **Remains** | Bodies maintain a fixed amount, and the colony's total passes through the hazard growth curve, so large graveyards count less per body. Kept prisoner organs maintain a fraction of their current market value, and turrets and traps their full market value. | Each removed body fades its marginal contribution separately. Organ-stock value ends on removal, without another tail. |
 | **Reputation** | A qualifying death, prisoner surgery or execution, or ritual adds a one-time gain to one shared balance. | Fading starts immediately. Every positive gain adds to what remains and restarts the shared fade. |
 | **Hazards** | Pollution, toxic conditions, hostile hives, and outdoor extremes accumulate with diminishing returns. | Each source type fades separately after its exposure ends. |
 
@@ -62,6 +62,8 @@ Bodies use the pawn kind's fixed **combat power**, not individual skills, health
 Ordinary hunted animals do not qualify. Existing settings are preserved: to lower an older animal weight, use **Remains > Animal remains > Low (1) > Apply & save**. Amounts also accept typing, sliders, and minus/plus buttons. The body switch is independent of Reputation.
 
 New natural organs harvested locally from prisoners are marked and count while kept: **market value x 0.75** by default. Adjust this from 0 to 5 under **Kept prisoner organs**. Bought or old unmarked organs do not qualify. Selling, using, destroying, or removing stock ends this portion on refresh. The harvest's separate Reputation gain keeps fading.
+
+Your turrets, including mortars, and traps count while they stand: **market value x 1** by default. Adjust this from 0 to 5 under **Turrets and traps**. The game counts buildings at half value in threat wealth, so 0.5 cancels their own contribution and 1 deters more than they add. Walls, sandbags and embrasures do not count. Destroying or removing a defense ends its portion on refresh.
 
 ## Reputation: one shared memory
 
