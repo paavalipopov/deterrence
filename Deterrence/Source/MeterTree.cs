@@ -39,7 +39,7 @@ namespace Deterrence
         private static MeterNode EntryNode(LedgerValues entry, double now)
             => new MeterNode { Key = entry.Key, Label = (entry.Label ?? "Source").Replace(" (remains)", ""), Credit = CreditMath.Positive(entry.Balance),
                 TargetId = entry.Active ? entry.CorpseId : -1,
-                State = !entry.Active ? "Fading" : entry.Buried ? "Buried" : entry.CorpseId >= 0 || entry.SourceKey == "organs:local" ? "Present" : "Active",
+                State = !entry.Active ? "Fading" : entry.Buried ? "Buried" : entry.CorpseId >= 0 || entry.SourceKey == "organs:local" || entry.SourceKey == "defenses:local" ? "Present" : "Active",
                 Change = !entry.Active ? Left(entry, now) : entry.DailyGain > 0 ? "+" + Money(entry.DailyGain) + "/day" : "Kept",
                 Tip = entry.CorpseId >= 0 ? "Combat power: " + entry.CombatPower.ToString("0") + "."
                     + (entry.Active && entry.RawCredit > 0 ? " Worth " + Money(entry.RawCredit) + " before the remains curve; counts as " + Money(entry.Balance) + "." : "")
@@ -67,17 +67,19 @@ namespace Deterrence
                     State = State(group), Change = Change(group, now) };
                 if (group.Kind == MeterKind.HostileRemains)
                 {
-                    root.Tip = "Bodies and locally harvested prisoner organs. Expand for individual contributions." + CurveNote(group.Contributors);
-                    foreach (string kind in new[] { "human", "mech", "animal", "other", "organs" })
+                    root.Tip = "Bodies, locally harvested prisoner organs, and turrets and traps. Expand for individual contributions." + CurveNote(group.Contributors);
+                    foreach (string kind in new[] { "human", "mech", "animal", "other", "organs", "defenses" })
                     {
                         var entries = group.Contributors.Where(e => MeterGrouping.BodyKind(e) == kind).ToList();
                         if (entries.Count == 0) continue;
                         string label = kind == "human" ? "Human bodies" : kind == "mech" ? "Mechanoid remains"
-                            : kind == "animal" ? "Animal remains" : kind == "organs" ? "Prisoner organs" : "Other bodies";
+                            : kind == "animal" ? "Animal remains" : kind == "organs" ? "Prisoner organs"
+                            : kind == "defenses" ? "Defenses" : "Other bodies";
                         var bucket = new MeterGroup { Kind = MeterKind.HostileRemains, Contributors = entries };
                         var child = new MeterNode { Key = root.Key + ":" + kind, Label = label, Credit = bucket.Balance,
                             State = State(bucket), Change = Change(bucket, now), Tip = kind == "organs"
                                 ? "Kept organ value times your multiplier. Stock deterrence ends when the organs leave."
+                                : kind == "defenses" ? "Market value of your turrets and traps times your multiplier. Ends when they are destroyed or removed."
                                 : "Includes buried bodies and any remains already fading." + CurveNote(entries) };
                         if (kind == "organs" && stock.Count > 0)
                             foreach (var item in stock.OrderBy(s => s.Label).ThenBy(s => s.Key))

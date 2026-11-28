@@ -472,6 +472,13 @@ internal static class Program
             Equal(0, SourceMath.KeptOrgans(-1000, 1, 0.75));
             Equal(5000, SourceMath.KeptOrgans(1000, 1, 20));
             Require(RuleGrouping.SectionFor("organs:local") == SettingsSection.Remains, "Organ controls missing from Remains");
+            Require(RuleGrouping.SectionFor("defenses:local") == SettingsSection.Remains, "Defense controls missing from Remains");
+            Equal(1000, SourceMath.Defenses(1000, 1));
+            Equal(500, SourceMath.Defenses(1000, 0.5));
+            Equal(0, SourceMath.Defenses(1000, 0));
+            Equal(5000, SourceMath.Defenses(1000, 20));
+            Require(MeterGrouping.IsRemains(new LedgerValues { Key="defenses:7", SourceKey="defenses:local", MapId=7, Active=true, Balance=1000 }), "Defenses missing from Remains meter");
+            Require(MeterGrouping.BodyKind(new LedgerValues { Key="defenses:7", SourceKey="defenses:local" }) == "defenses", "Defenses grouped as bodies");
         });
         Check("hostile remains groups bodies and organs once and keeps maps separate", () =>
         {

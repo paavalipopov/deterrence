@@ -88,6 +88,7 @@ namespace Deterrence
         {
             if (settings.Corpses) ObserveCorpses(sample, day, settings);
             ObserveOrganStock(sample, day, settings);
+            ObserveDefenses(sample, day, settings);
             if (!settings.Conditions) return;
             ObserveConditions(sample, day, settings);
             ObservePollution(sample, day, settings);
@@ -108,8 +109,8 @@ namespace Deterrence
 
         internal void EndUnseenSources(double day, DeterrenceSettings settings)
         {
-            // Stock is valued only while held. Its separate harvest reputation already fades.
-            foreach (var entry in entries.Where(e => e.SourceKey == "organs:local" && !seen.Contains(e.Key)).ToArray())
+            // Organ stock and defenses count only while present. Harvest reputation fades separately.
+            foreach (var entry in entries.Where(e => (e.SourceKey == "organs:local" || e.SourceKey == "defenses:local") && !seen.Contains(e.Key)).ToArray())
             {
                 entries.Remove(entry); byKey.Remove(entry.Key);
             }
@@ -288,6 +289,22 @@ namespace Deterrence
             var entry = Observe("organs:" + map.uniqueID, "Kept prisoner organs (" + count + ")", "Organs", map, day);
             entry.SourceKey = "organs:local";
             entry.Quantity = count;
+            entry.Balance = credit;
+            entry.DailyGain = 0;
+            entry.LastSeenDay = day;
+        }
+
+        private void ObserveDefenses(MapDeterrenceSources sample, double day, DeterrenceSettings settings)
+        {
+            var rule = settings.Rule("defenses:local", 1);
+            if (!rule.Enabled || rule.BaseAmount <= 0) return;
+            var defenses = sample.Defenses;
+            double credit = defenses.Sum(building => SourceMath.Defenses(building.MarketValue, rule.BaseAmount));
+            if (credit <= 0) return;
+
+            var entry = Observe("defenses:" + sample.Map.uniqueID, "Turrets and traps (" + defenses.Count + ")", "Defenses", sample.Map, day);
+            entry.SourceKey = "defenses:local";
+            entry.Quantity = defenses.Count;
             entry.Balance = credit;
             entry.DailyGain = 0;
             entry.LastSeenDay = day;

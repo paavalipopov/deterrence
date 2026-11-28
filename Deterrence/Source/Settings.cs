@@ -148,6 +148,7 @@ namespace Deterrence
             Rule("remains:mech", CorpsePerCombatPower);
             Rule("remains:animal", 1);
             Rule("organs:local", 0.75f);
+            Rule("defenses:local", 1);
             Rule("pollution:ground", 4000);
             Rule("infestation:hives", 2000);
             Rule("climate:heat", DefaultTemperatureRate);
@@ -201,6 +202,7 @@ namespace Deterrence
                 case "bump:execution": return 2000;
                 case "bump:ritual": return 5000;
                 case "organs:local": return 0.75f;
+                case "defenses:local": return 1;
                 case "remains:animal": return 1;
                 default:
                     if (key.StartsWith("remains:", StringComparison.Ordinal)) return CorpsePerCombatPower;
@@ -335,7 +337,7 @@ namespace Deterrence
             foreach (var rule in Rules)
             {
                 rule.SanitizeValues();
-                if (rule.Key == "organs:local")
+                if (rule.Key == "organs:local" || rule.Key == "defenses:local")
                 {
                     rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 5);
                     rule.PopulationExponent = 0;

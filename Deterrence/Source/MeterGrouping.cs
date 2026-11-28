@@ -20,13 +20,15 @@ namespace Deterrence
     {
         public static bool IsRemains(LedgerValues entry)
             => entry.CorpseId >= 0 || entry.Key?.StartsWith("remains:", StringComparison.Ordinal) == true
-                || entry.SourceKey == "organs:local" || entry.Key?.StartsWith("organs:", StringComparison.Ordinal) == true;
+                || entry.SourceKey == "organs:local" || entry.Key?.StartsWith("organs:", StringComparison.Ordinal) == true
+                || entry.SourceKey == "defenses:local" || entry.Key?.StartsWith("defenses:", StringComparison.Ordinal) == true;
 
         public static string BodyKind(LedgerValues entry)
             => entry.SourceKey == "remains:human" ? "human"
                 : entry.SourceKey == "remains:mech" ? "mech"
                 : entry.SourceKey == "remains:animal" ? "animal"
-                : entry.SourceKey == "organs:local" || entry.Key?.StartsWith("organs:", StringComparison.Ordinal) == true ? "organs" : "other";
+                : entry.SourceKey == "organs:local" || entry.Key?.StartsWith("organs:", StringComparison.Ordinal) == true ? "organs"
+                : entry.SourceKey == "defenses:local" || entry.Key?.StartsWith("defenses:", StringComparison.Ordinal) == true ? "defenses" : "other";
 
         public static List<MeterGroup> Build(IEnumerable<LedgerValues> entries, int mapId)
         {

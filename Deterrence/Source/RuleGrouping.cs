@@ -31,7 +31,7 @@ namespace Deterrence
         {
             if (key == null) return SettingsSection.Hazards;
             if (IsBump(key)) return SettingsSection.Reputation;
-            if (key == "organs:local") return SettingsSection.Remains;
+            if (key == "organs:local" || key == "defenses:local") return SettingsSection.Remains;
             if (key.StartsWith("remains:", StringComparison.Ordinal)) return SettingsSection.Remains;
             if (key.StartsWith("pollution:", StringComparison.Ordinal)
                 || key.StartsWith("climate:", StringComparison.Ordinal)

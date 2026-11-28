@@ -301,6 +301,7 @@ if __name__ == "__main__":
         "Act": "Gain = amount × colony factor",
         "Daily": "Daily rate = rate × exposure × colony factor",
         "Stock": "Deterrence = stock value × multiplier",
+        "Defenses": "Deterrence = defense value × multiplier",
         "Surface": "Surface contribution = counted value × multiplier",
     }.items():
         equation = Equation()

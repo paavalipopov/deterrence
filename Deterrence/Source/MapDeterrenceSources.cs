@@ -12,6 +12,7 @@ namespace Deterrence
         internal readonly int Population;
         private List<Thing> corpses;
         private List<Thing> organs;
+        private List<Building> defenses;
         private List<GameCondition> conditions;
         private int? hiveCount;
         private readonly IEnumerable<Thing> trackedOrgans;
@@ -31,6 +32,10 @@ namespace Deterrence
         internal List<Thing> Corpses => corpses ?? (corpses = Collect(ThingRequestGroup.Corpse));
         internal List<Thing> Organs => organs ?? (organs = trackedOrgans
             .Where(thing => DeterrenceGameComponent.IsKeptOrgan(thing, Map)).OrderBy(thing => thing.thingIDNumber).ToList());
+
+        // Player turrets, including mortars, and traps.
+        internal List<Building> Defenses => defenses ?? (defenses = Map.listerBuildings.allBuildingsColonist
+            .Where(building => building is Building_Turret || building is Building_Trap).OrderBy(building => building.thingIDNumber).ToList());
 
         internal List<GameCondition> Conditions
         {

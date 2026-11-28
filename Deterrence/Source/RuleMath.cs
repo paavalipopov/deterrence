@@ -46,6 +46,9 @@ namespace Deterrence
             => CreditMath.Positive(unitMarketValue) * Math.Max(0, count)
                 * Math.Min(5, CreditMath.Positive(multiplier, 0.75));
 
+        // Turrets and traps count their current market value, like kept organs.
+        public static double Defenses(double marketValue, double multiplier) => KeptOrgans(marketValue, 1, multiplier);
+
         public static double MaintainedRemains(double power, RuleValues rule, int population)
             => CreditMath.Positive(power) * rule.AmountFor(population);
 
