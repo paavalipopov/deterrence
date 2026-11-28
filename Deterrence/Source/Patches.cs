@@ -160,15 +160,20 @@ namespace Deterrence
         {
             if (__state == null || !__state.Eligible || !__state.HadPart) return;
             bool removed = __state.Victim.health.hediffSet.PartIsMissing(__state.Part);
-            string rule = SurgeryOutcome.RuleFor(__state.Failed, __state.Harvested, removed);
+            Credit(__state, SurgeryOutcome.RuleFor(__state.Failed, __state.Harvested, removed));
+        }
+
+        // Credit one surgery outcome, and mark a harvested organ as local prisoner stock.
+        internal static void Credit(SurgeryState operation, string rule)
+        {
             var ledger = Verse.Current.Game?.GetComponent<DeterrenceGameComponent>();
             if (rule == "bump:organ")
             {
-                var provenance = __state.HarvestedOrgan?.TryGetComp<CompPrisonerOrgan>();
+                var provenance = operation.HarvestedOrgan?.TryGetComp<CompPrisonerOrgan>();
                 if (provenance != null) provenance.HarvestedLocallyFromPrisoner = true;
-                ledger?.TrackOrgan(__state.HarvestedOrgan);
+                ledger?.TrackOrgan(operation.HarvestedOrgan);
             }
-            if (rule != null) ledger?.RegisterSurgery(__state.Victim, __state.Map, rule);
+            if (rule != null) ledger?.RegisterSurgery(operation.Victim, operation.Map, rule);
             if (rule == "bump:organ") ledger?.Refresh();
         }
 
@@ -177,6 +182,30 @@ namespace Deterrence
             if (__state != null) CurrentOperation = __state.Previous;
             return __exception;
         }
+    }
+
+    // The game treats a prosthetic installed over a healthy prisoner part as a harvest, so count it like a removal.
+    [HarmonyPatch(typeof(Recipe_InstallArtificialBodyPart), nameof(Recipe_InstallArtificialBodyPart.ApplyOnPawn))]
+    public static class PrisonerInstallPatch
+    {
+        public static void Prefix(Recipe_InstallArtificialBodyPart __instance, Pawn pawn, BodyPartRecord part, Pawn billDoer,
+            out PrisonerSurgeryPatch.SurgeryState __state)
+        {
+            PrisonerSurgeryPatch.Prefix(pawn, part, billDoer, out __state);
+
+            // Match the game's test: a healthy part on a pawn the surgery violates.
+            __state.HadPart = __state.HadPart && MedicalRecipesUtility.IsClean(pawn, part)
+                && __instance.IsViolationOnPawn(pawn, part, Faction.OfPlayer);
+        }
+
+        public static void Postfix(PrisonerSurgeryPatch.SurgeryState __state)
+        {
+            if (__state == null || !__state.Eligible || !__state.HadPart) return;
+            PrisonerSurgeryPatch.Credit(__state, SurgeryOutcome.InstallRuleFor(__state.Failed, __state.Harvested));
+        }
+
+        public static Exception Finalizer(Exception __exception, PrisonerSurgeryPatch.SurgeryState __state)
+            => PrisonerSurgeryPatch.Finalizer(__exception, __state);
     }
 
     [HarmonyPatch(typeof(Recipe_Surgery), "CheckSurgeryFail")]

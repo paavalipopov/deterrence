@@ -455,6 +455,9 @@ internal static class Program
             Require(SurgeryOutcome.RuleFor(false, true, true) == "bump:organ", "Harvest not recognized");
             Require(SurgeryOutcome.RuleFor(false, false, true) == "bump:amputation", "Amputation not counted");
             Require(SurgeryOutcome.RuleFor(false, false, false) == null, "No removal gave free credit");
+            Require(SurgeryOutcome.InstallRuleFor(false, true) == "bump:organ", "Install over an organ not counted as harvest");
+            Require(SurgeryOutcome.InstallRuleFor(false, false) == "bump:amputation", "Install over a limb not counted as amputation");
+            Require(SurgeryOutcome.InstallRuleFor(true, true) == null, "Failed install gave credit");
         });
         Check("kept organs scale with current stock value and quantity", () =>
         {

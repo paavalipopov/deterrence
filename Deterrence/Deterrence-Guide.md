@@ -74,7 +74,7 @@ New natural organs harvested locally from prisoners are marked and count while k
 | Prisoner execution | 2,000 |
 | Selected ritual reward | 5,000 |
 
-One surgery earns one outcome. Prisoner deaths do not also earn ordinary hostile-death gains. Human gear is captured before downing or direct death; stripping afterward cannot rewrite it.
+One surgery earns one outcome. A prosthetic installed over a healthy prisoner part counts as an organ harvest if that part drops an organ, otherwise as an amputation; a failed install counts nothing. Prisoner deaths do not also earn ordinary hostile-death gains. Human gear is captured before downing or direct death; stripping afterward cannot rewrite it.
 
 With **Ideology**, choose **reputation boost** as a ritual's normal bonus reward. Positive outcomes then add Reputation; other rituals earn nothing automatically. Adjust the amount under **Reputation > Ritual reward**.
 

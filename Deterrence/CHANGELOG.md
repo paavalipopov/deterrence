@@ -14,6 +14,7 @@
 - Added **Weight of own dead** on the Remains tab: a faction counts the remains of its own members this many times when it raids, visits or decides whether to retreat.
 - Bodies recorded before the mod was enabled now count by their status at death. Older bodies infer that status from faction relations when first seen.
 - Maddened or scaria animals count only when they are wild.
+- A prosthetic installed over a healthy prisoner part now earns reputation, as the game already treats it as a harvest: an organ harvest if the part drops an organ, otherwise an amputation.
 - The hourly refresh no longer scans every item for prisoner organs or every thing for hives. The smoothed-surface scan uses floor values computed once.
 - Each patch class is applied separately, so one missing game method no longer disables the rest.
 

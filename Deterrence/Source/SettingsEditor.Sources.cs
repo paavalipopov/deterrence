@@ -381,9 +381,9 @@ namespace Deterrence
             if(key=="remains:animal") return "Hostile/manhunter animals only; ordinary hunted animals do not count. Rot does not reduce this amount.";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "Hostile bodies count while kept, including graves and sarcophagi. Each body's fade is independent. Gear affects death gains on Reputation, not bodies.";
             if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically.";
-            if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal. The kept organ's stock value is configured under Remains.";
+            if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Remains.";
             if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own fixed amount, not the harvest amount.";
-            if(key=="bump:amputation") return "Successful prisoner removal without a harvested organ. One surgery earns one outcome.";
+            if(key=="bump:amputation") return "Successful prisoner removal without a harvested organ, including a prosthetic installed over a healthy part. One surgery earns one outcome.";
             if(key=="bump:execution") return "A completed prisoner execution. Prisoners do not also earn ordinary hostile-death gains.";
             if(RuleGrouping.IsDeathBump(key)) return "One gain per qualifying hostile death. Maintained body value is configured separately under Remains. Prisoner surgeries and executions have separate weights under Prisoner treatment.";
             return EnvironmentHelp(key);

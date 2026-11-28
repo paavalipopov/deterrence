@@ -73,6 +73,7 @@ foreach ($target in @(
     @('RimWorld.MedicalRecipesUtility','SpawnNaturalPartIfClean'),
     @('RimWorld.ExecutionUtility','DoExecutionByCut'),
     @('RimWorld.Recipe_RemoveBodyPart','ApplyOnPawn'),
+    @('RimWorld.Recipe_InstallArtificialBodyPart','ApplyOnPawn'),
     @('RimWorld.Recipe_Surgery','CheckSurgeryFail'),
     @('Verse.Pawn','Kill'),
     @('RimWorld.StorytellerUtility','DefaultParmsNow'),
