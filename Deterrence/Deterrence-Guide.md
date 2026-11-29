@@ -75,9 +75,10 @@ Your turrets, including mortars, and traps count while they stand: **market valu
 | Failed removal surgery | 333 |
 | Successful amputation without an organ | 500 |
 | Prisoner execution | 2,000 |
+| Raid wiped out | 0.5 x the raid's death gains |
 | Selected ritual reward | 2 x reference balance (20,000 by default) |
 
-One surgery earns one outcome. A prosthetic installed over a healthy prisoner part counts as an organ harvest if that part drops an organ, otherwise as an amputation; a failed install counts nothing. Prisoner deaths do not also earn ordinary hostile-death gains. Human gear is captured before downing or direct death; stripping afterward cannot rewrite it.
+A raid is wiped out when every member of a hostile group on a colony map is killed, downed, captured or enslaved and none escapes. Its bonus is a multiple of what its members' deaths earned, so the default 0.5 makes the raid worth 1.5 times in all; downed members who die later add their share. One surgery earns one outcome. A prosthetic installed over a healthy prisoner part counts as an organ harvest if that part drops an organ, otherwise as an amputation; a failed install counts nothing. Prisoner deaths do not also earn ordinary hostile-death gains. Human gear is captured before downing or direct death; stripping afterward cannot rewrite it.
 
 With **Ideology**, choose **reputation boost** as a ritual's normal bonus reward. Positive outcomes then add Reputation; other rituals earn nothing automatically. Adjust the amount under **Reputation > Ritual reward**. It is a multiple of the reference balance on **Curves**, so it keeps the same fade time if you change that balance.
 

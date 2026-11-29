@@ -12,6 +12,7 @@
 - In the meters, click a body, organ or defense row to select it, or the grave or container holding it, without closing the window. This replaces the locator arrow button. Bodies are listed from least to most deterrence.
 - Hazard tooltips in the meters compare raw exposure and the raw daily rate with what counts after the slowdown, for each hazard, each group and the Hazards total.
 - Added **Deter outsider arrivals** under Options. Raids, and traders and visitors, arrive at vanilla rate × (1 − s (1 − r)^p), where r = Threat / Base for the faction that is coming. Off by default.
+- Added **Raid wiped out** under Reputation: when no member of a hostile group escapes, Reputation gains 0.5 x what their deaths earned, 1.5 times in all.
 - Traders, visitors and travelers from allied factions are never turned away.
 - Added **Raiders retreat sooner**. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p); the vanilla threshold is 40–70%, depending on the faction. Off by default.
 - Added **Weight of own dead** on the Remains tab: a faction counts the remains of its own members this many times when it raids, visits or decides whether to retreat.
