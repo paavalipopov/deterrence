@@ -33,11 +33,12 @@ Open the storage tab of a grave, sarcophagus or stockpile and expand **Corpses >
 
 | Branch | What you select |
 | --- | --- |
+| Counts toward deterrence | Counts or Does not count, matching the Remains meter: hostile bodies and prisoners who died in the colony count. |
 | Allowed status at death | Hostile, Neutral or Friendly according to the pawn's individual role. Older corpses use a saved estimate from their faction. |
 | Allowed faction status | The faction's current diplomatic status. A peace treaty can change which bodies qualify. |
 | Allowed factions | Named factions in this game, including the player faction, and Factionless. |
 
-Choose any combination inside a branch. All three branches and the vanilla filters must allow the body. Use **None** to reject every humanlike corpse at an ordinary destination. An explicit grave assignment reserves the grave for its assigned pawn even with **None** selected. Copy and paste storage settings to apply the same rules elsewhere.
+Choose any combination inside a branch. All four branches and the vanilla filters must allow the body. Use **None** to reject every humanlike corpse at an ordinary destination. An explicit grave assignment reserves the grave for its assigned pawn even with **None** selected. Copy and paste storage settings to apply the same rules elsewhere.
 
 ## Three meters
 
