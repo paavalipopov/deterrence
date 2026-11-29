@@ -44,7 +44,25 @@ namespace Deterrence
                 Tip = entry.CorpseId >= 0 ? "Combat power: " + entry.CombatPower.ToString("0") + "."
                     + (entry.Active && entry.RawCredit > 0 ? " Worth " + Money(entry.RawCredit) + " before the remains curve; counts as " + Money(entry.Balance) + "." : "")
                     + (entry.Buried ? " Buried bodies keep full deterrence." : "")
+                    : entry.Exposure > 0 ? (!entry.Active ? "This contribution fades independently." : "Current contribution from this source.") + HazardNote(new[] { entry })
                     : !entry.Active ? "This contribution fades independently." : "Current contribution from this source." };
+
+        // Compare hazards' raw exposure and rate with what counts after the slowdown.
+        private static string HazardNote(IEnumerable<LedgerValues> entries)
+        {
+            var built = entries.Where(e => e.Exposure > 0 && e.CorpseId < 0).ToList();
+            if (built.Count == 0) return "";
+
+            var active = built.Where(e => e.Active).ToList();
+            double raw = active.Sum(e => e.Exposure), counted = active.Sum(e => CreditMath.Positive(e.Balance));
+            string note = active.Count == 0 ? " Built from " + Money(built.Sum(e => e.Exposure)) + " raw exposure before the slowdown."
+                : " Raw exposure so far: " + Money(raw) + "; counts as " + Money(counted) + " (" + (counted / raw).ToString("P0")
+                    + ") after the slowdown and any fading between spells.";
+
+            double rawRate = active.Sum(e => CreditMath.Positive(e.LastRawRate)), rate = active.Sum(e => CreditMath.Positive(e.DailyGain));
+            if (rawRate > 0) note += " Growing at " + Money(rate) + "/day of " + Money(rawRate) + "/day raw (" + (rate / rawRate).ToString("P0") + ").";
+            return note;
+        }
 
         // Compare the kept bodies' value before the remains curve with what counts.
         private static string CurveNote(IEnumerable<LedgerValues> entries)
@@ -108,7 +126,7 @@ namespace Deterrence
                 }
                 else
                 {
-                    root.Tip = "Expand for active and fading contributions.";
+                    root.Tip = "Expand for active and fading contributions." + HazardNote(group.Contributors);
                     foreach (var entry in group.Contributors.OrderByDescending(e => e.Active).ThenBy(e => e.Key)) root.Children.Add(EntryNode(entry, now));
                 }
                 result.Add(root);
@@ -118,7 +136,7 @@ namespace Deterrence
             var summary = new MeterGroup { Kind = MeterKind.Environment, Contributors = hazardEntries };
             var hazardRoot = new MeterNode { Key = "hazards", Label = "Hazards",
                 Credit = summary.Balance, State = State(summary), Change = Change(summary, now),
-                Tip = "Ongoing environmental danger and its fading effects." };
+                Tip = "Ongoing environmental danger and its fading effects." + HazardNote(hazardEntries) };
             hazardRoot.Children.AddRange(result.Where(n => n.Key.StartsWith("environment:", StringComparison.Ordinal)));
             result.RemoveAll(n => n.Key.StartsWith("environment:", StringComparison.Ordinal));
             result.Add(hazardRoot);

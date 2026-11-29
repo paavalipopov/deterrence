@@ -4,7 +4,6 @@ namespace Deterrence
 {
     public class LedgerEntry : LedgerValues, IExposable
     {
-        public double LastRawRate;
         public System.Collections.Generic.List<ReputationShare> Shares = new System.Collections.Generic.List<ReputationShare>();
 
         internal LedgerEntry CopyForFaction(double day)

@@ -14,7 +14,8 @@ namespace Deterrence
         public float CombatPower;
         public double OriginalGearValue;
         public bool GearSnapshotKnown;
-        public double LastSeenDay, DailyGain;
+        // Daily gain after the hazard slowdown, and the raw rate before it.
+        public double LastSeenDay, DailyGain, LastRawRate;
         public bool Buried;
         public int Quantity;
     }

@@ -498,6 +498,16 @@ internal static class Program
             Equal(3650, MeterTree.All(tree).Where(n=>n.Children.Count==0).Sum(n=>n.Credit));
             Require(MeterTree.All(tree).Any(n=>n.State=="Buried"), "Burial state lost");
         });
+        Check("hazard tooltips compare raw exposure and rate with what counts", () =>
+        {
+            var heat = new LedgerValues { Key="climate:heat:7", SourceKey="climate:heat", Label="Extreme outdoor heat", MapId=7, Active=true,
+                Balance=3000, Exposure=6000, LastRawRate=2000, DailyGain=500 };
+            var roots = MeterTree.Build(MeterGrouping.Build(new[]{heat},7), Array.Empty<OrganStockValues>(), 1);
+            var tip = MeterTree.All(roots).First(n=>n.Key=="climate:heat:7").Tip;
+            Require(tip.Contains("6,000") && tip.Contains("3,000") && tip.Contains("50%"), "Exposure comparison missing: " + tip);
+            Require(tip.Contains("500/day") && tip.Contains("2,000/day") && tip.Contains("25%"), "Rate comparison missing: " + tip);
+            Require(MeterTree.All(roots).First(n=>n.Key=="hazards").Tip.Contains("6,000"), "Hazards total lacks the comparison");
+        });
         Check("meter expansion shows contributors without changing credit or fades", () =>
         {
             var value = new LedgerValues { Key="remains:3", SourceKey="remains:human", CorpseId=3, MapId=1,
