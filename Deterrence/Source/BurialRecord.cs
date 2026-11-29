@@ -60,16 +60,22 @@ namespace Deterrence
                     ? (pawn.stances?.curStance as Stance_Busy)?.focusTarg.Thing : pawn.CurJob?.targetA.Thing;
                 if (target != null && target.Faction == player) return BurialStatus.Hostile;
             }
+
+            // Keep the status from when the pawn went down. Capture or a faction change clears it.
+            if (pawn.Downed && records.TryGetValue(pawn, out var earlier) && earlier.Downed
+                && earlier.FactionId == (pawn.Faction?.loadID ?? Factionless)) return earlier.Status;
+
             if (pawn.IsPrisonerOfColony) return BurialStatus.Neutral;
             if (pawn.Faction == player || pawn.IsSlaveOfColony || pawn.HostFaction == player || pawn.IsQuestLodger())
                 return BurialStatus.Friendly;
             if (pawn.MapHeld?.IsPlayerHome == true)
             {
                 if (group is LordJob_AssistColony) return BurialStatus.Friendly;
-                if (group is LordJob_AssaultColony || group is LordJob_Siege) return BurialStatus.Hostile;
+
+                // Any raid, including staged ones and raiders who are fleeing.
+                if (group is LordJob_AssaultColony || group is LordJob_Siege || pawn.Faction?.HostileTo(player) == true)
+                    return BurialStatus.Hostile;
             }
-            if (pawn.Downed && records.TryGetValue(pawn, out var earlier) && earlier.Downed
-                && earlier.FactionId == (pawn.Faction?.loadID ?? Factionless)) return earlier.Status;
             return BurialStatus.Neutral;
         }
 

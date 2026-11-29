@@ -16,6 +16,7 @@
 - Added **Weight of own dead** on the Remains tab: a faction counts the remains of its own members this many times when it raids, visits or decides whether to retreat.
 - Bodies recorded before the mod was enabled now count by their status at death. Older bodies infer that status from faction relations when first seen.
 - Maddened or scaria animals count only when they are wild.
+- Status at death now records raiders from staged raids, and any other hostile-faction pawn on a colony map, as Hostile. A prisoner downed during a breakout stays Hostile if they die before recovering.
 - The ritual reward is now a multiple of the reference balance, default 2 (20,000 at default settings, up from 5,000). Saved amounts are converted; the old default becomes the new one.
 - Added **Turrets and traps** under Remains: your turrets, including mortars, and traps count their market value x 1 while they stand. 0.5 cancels the threat wealth they add.
 - A prosthetic installed over a healthy prisoner part now earns reputation, as the game already treats it as a harvest: an organ harvest if the part drops an organ, otherwise an amputation.
