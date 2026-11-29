@@ -11,6 +11,7 @@
 - Remains pass the total value of kept bodies through the hazard growth curve, so large graveyards count less per body. Existing colonies see their remains total recalculated on load. A removed body fades its marginal contribution.
 - Hazard tooltips in the meters compare raw exposure and the raw daily rate with what counts after the slowdown, for each hazard, each group and the Hazards total.
 - Added **Deter outsider arrivals** under Options. Raids, and traders and visitors, arrive at vanilla rate × (1 − s (1 − r)^p), where r = Threat / Base for the faction that is coming. Off by default.
+- Traders, visitors and travelers from allied factions are never turned away.
 - Added **Raiders retreat sooner**. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p); the vanilla threshold is 40–70%, depending on the faction. Off by default.
 - Added **Weight of own dead** on the Remains tab: a faction counts the remains of its own members this many times when it raids, visits or decides whether to retreat.
 - Bodies recorded before the mod was enabled now count by their status at death. Older bodies infer that status from faction relations when first seen.

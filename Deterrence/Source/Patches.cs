@@ -103,6 +103,9 @@ namespace Deterrence
         {
             if (!__result || parms == null || ArrivalSkipPatch.Firing != parms || __instance.def == null
                 || !Arrivals.Contains(__instance.def.defName) || parms.faction == null || !(parms.target is Map map)) return;
+
+            // Allies come regardless of the danger.
+            if (parms.faction.PlayerRelationKind == FactionRelationKind.Ally) return;
             if (FactionRaidPoints.SkipArrival(map, parms.faction, DeterrenceMod.Settings.VisitorSkipStrength,
                 __instance.def.shortHash, __instance.def.defName + " from " + parms.faction.Name)) __result = false;
         }

@@ -18,7 +18,7 @@ Open **Formula** to toggle deterrence, the biome factor and the island factor in
 | Options > Threat ratio (r) | r = Threat / Base, computed for the faction that is coming: its profile, and its own dead when Remains > Weight of own dead is above 1. Wanderers have no faction and use the colony's r. r is 1 without deterrence. |
 | Options > Deter outsider arrivals | Off by default. Storyteller arrivals on colony maps happen at vanilla rate × (1 − s (1 − r)^p). Quest arrivals, drop pods and orbital traders keep their usual rate. |
 | Options > Max reduction (s) > Raids | 50% by default. The most human enemy raids can drop, reached at r = 0. Uses r for the raiding faction. |
-| Options > Max reduction (s) > Traders and visitors | 50% by default. The same for trader caravans, visitor groups, travelers and wanderers. Each uses r for its faction. |
+| Options > Max reduction (s) > Traders and visitors | 50% by default. The same for trader caravans, visitor groups, travelers and wanderers. Allied factions always come. Each uses r for its faction. |
 | Options > Shape (p) | 2 by default. Shared by arrivals and retreat. At 1 the effect grows steadily as r falls; above 1, light deterrence does little and most of the effect comes near r = 0. |
 | Options > Raiders retreat sooner | Off by default. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p). The vanilla threshold is 40–70%, depending on the faction. Raids that never flee, such as mechanoids and insects, are unaffected. |
 | Options > Raiders retreat sooner > Max reduction (s) | 50% by default. The most the retreat threshold can drop, reached at r = 0. |
