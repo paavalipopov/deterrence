@@ -227,11 +227,11 @@ Your turrets, including mortars, and traps count while they stand: **market valu
 | Failed removal surgery | 333 |
 | Successful amputation without an organ | 500 |
 | Prisoner execution | 2,000 |
-| Selected ritual reward | 5,000 |
+| Selected ritual reward | 2 x reference balance (20,000 by default) |
 
 One surgery earns one outcome. A prosthetic installed over a healthy prisoner part counts as an organ harvest if that part drops an organ, otherwise as an amputation; a failed install counts nothing. Prisoner deaths do not also earn ordinary hostile-death gains. Human gear is captured before downing or direct death; stripping afterward cannot rewrite it.
 
-With **Ideology**, choose **reputation boost** as a ritual's normal bonus reward. Positive outcomes then add Reputation; other rituals earn nothing automatically. Adjust the amount under **Reputation > Ritual reward**.
+With **Ideology**, choose **reputation boost** as a ritual's normal bonus reward. Positive outcomes then add Reputation; other rituals earn nothing automatically. Adjust the amount under **Reputation > Ritual reward**. It is a multiple of the reference balance on **Curves**, so it keeps the same fade time if you change that balance.
 
 ![Each act adds to the surviving balance and restarts one fade.](docs/assets/violence-bumps.svg)
 
