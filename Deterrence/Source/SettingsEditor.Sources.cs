@@ -73,6 +73,7 @@ namespace Deterrence
                 string state=SourceState(source,settings);
                 string amount=source.Rule.BaseAmount.ToString("0.##") + (source.Rule.Key=="organs:local" || source.Rule.Key=="defenses:local" ? "x value"
                     : IsPerPower(source.Rule.Key) ? " per power" : source.Rule.Key=="bump:ritual" ? "x reference"
+                    : source.Rule.Key=="bump:raidWiped" ? "x raid deaths"
                     : RuleGrouping.IsBump(source.Rule.Key) ? " per act" : "/day");
                 Widgets.Label(row.ContractedBy(4),source.Name.Truncate(row.width-8)+"\n"+(state=="On" ? amount : state));
                 TooltipHandler.TipRegion(row,source.Name+"\n"+source.Unit+"\n"+state);
@@ -106,7 +107,13 @@ namespace Deterrence
             if(rule.Key=="climate:cold") GlobalSlider(listing,"Cold threshold (C)",ref settings.ColdThreshold,-150,Math.Min(100,settings.HeatThreshold),1);
             DrawSourceEquation(listing, rule.Key, settings);
             bool ritual=rule.Key=="bump:ritual";
-            if(ritual)
+            if(rule.Key=="bump:raidWiped")
+            {
+                HelpUI.Label(listing,"Multiple of the raid's death gains: "+rule.BaseAmount.ToString("0.##"),
+                    "At 0.5, a wiped-out raid earns half again what its members' deaths earned, 1.5 times in all. Colony size is already in the death gains.");
+                AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,5,0.05f,5);
+            }
+            else if(ritual)
             {
                 HelpUI.Label(listing,"Multiple of reference balance: "+rule.BaseAmount.ToString("0.##")+" ("+F(rule.BaseAmount*settings.RecoveryReference)+" now)",
                     "The reference balance is on the Curves tab. A gain equal to it fades in the reference duration, so 2 lasts about 1.4 times as long. Colony scaling applies after.");
@@ -298,7 +305,8 @@ namespace Deterrence
         }
 
         private static RuleValues PreviewRule(Source source,DeterrenceSettings settings)
-            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount*settings.ActScale(source.Rule.Key),
+            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount*settings.ActScale(source.Rule.Key)
+                    *(source.Rule.Key=="bump:raidWiped" ? 2000 : 1),
                 PopulationExponent=source.Rule.PopulationExponent,ReferencePopulation=source.Rule.ReferencePopulation,
                 Enabled=source.Installed && source.Rule.Enabled && CategoryEnabled(source,settings) };
 
@@ -323,6 +331,7 @@ namespace Deterrence
             if(key=="defenses:local") return "Defense value 1,000";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "One body, 100 combat power";
             if(key=="bump:human") return "100 power + 1,500 original gear";
+            if(key=="bump:raidWiped") return "Raid deaths worth 2,000";
             if(RuleGrouping.IsDeathBump(key)) return "One death, 100 combat power";
             if(RuleGrouping.IsBump(key)) return "One qualifying act";
             if(key=="pollution:ground") return "1 day, 100% polluted map";
@@ -343,6 +352,8 @@ namespace Deterrence
             { name = "Death"; formula = "Gain = combat power × weight × colony factor"; }
             else if (key == "bump:ritual")
             { name = "Ritual"; formula = "Gain = multiple × reference balance × colony factor"; }
+            else if (key == "bump:raidWiped")
+            { name = "RaidWiped"; formula = "Gain = multiple × raid's death gains"; }
             else if (RuleGrouping.IsBump(key))
             { name = "Act"; formula = "Gain = amount × colony factor"; }
             else
@@ -388,11 +399,12 @@ namespace Deterrence
                     string kind=rule.Key.Substring(5);
                     source.Name=kind=="human"?"Hostile human death":kind=="mech"?"Hostile mechanoid death":kind=="animal"?"Hostile / manhunter animal death"
                         :kind=="organ"?"Prisoner organ harvest":kind=="failedSurgery"?"Failed removal surgery":kind=="amputation"?"Amputation (no organ)"
-                        :kind=="execution"?"Prisoner execution":kind=="ritual"?"Ritual reward":HumanName(kind);
-                    source.Group=RuleGrouping.IsDeathBump(rule.Key)?"Hostile deaths":kind=="ritual"?"Rituals":"Prisoner treatment";
-                    source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="ritual"?30
+                        :kind=="execution"?"Prisoner execution":kind=="ritual"?"Ritual reward":kind=="raidWiped"?"Raid wiped out":HumanName(kind);
+                    source.Group=RuleGrouping.IsDeathBump(rule.Key)||kind=="raidWiped"?"Hostile deaths":kind=="ritual"?"Rituals":"Prisoner treatment";
+                    source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="raidWiped"?13:kind=="ritual"?30
                         :kind=="organ"?20:kind=="failedSurgery"?21:kind=="amputation"?22:23;
-                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":kind=="ritual"?"Multiple of the reference balance":"Deterrence / qualifying act";
+                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":kind=="ritual"?"Multiple of the reference balance"
+                        :kind=="raidWiped"?"Multiple of the raid's death gains":"Deterrence / qualifying act";
                     source.Installed=kind!="ritual"||ideology; source.Requirement="Requires Ideology";
                 }
                 else
@@ -417,6 +429,7 @@ namespace Deterrence
             if(key=="defenses:local") return "Your turrets, including mortars, and traps count their market value while they stand. Walls, sandbags and embrasures do not count.";
             if(key=="remains:animal") return "Hostile/manhunter animals only; ordinary hunted animals do not count. Rot does not reduce this amount.";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "Hostile bodies count while kept, including graves and sarcophagi. Each body's fade is independent. Gear affects death gains on Reputation, not bodies.";
+            if(key=="bump:raidWiped") return "When every member of a hostile group on a colony map is killed, downed or captured and none escapes, Reputation gains this multiple of what their deaths earned. Downed members who die later add their share.";
             if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically. The gain is a multiple of the reference balance on Curves: 2 × 10,000 = 20,000 by default.";
             if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Remains.";
             if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own fixed amount, not the harvest amount.";

@@ -74,6 +74,7 @@ foreach ($target in @(
     @('RimWorld.ExecutionUtility','DoExecutionByCut'),
     @('RimWorld.Recipe_RemoveBodyPart','ApplyOnPawn'),
     @('RimWorld.Recipe_InstallArtificialBodyPart','ApplyOnPawn'),
+    @('Verse.AI.Group.Lord','Notify_PawnLost'),
     @('RimWorld.Recipe_Surgery','CheckSurgeryFail'),
     @('Verse.Pawn','Kill'),
     @('RimWorld.StorytellerUtility','DefaultParmsNow'),
@@ -177,6 +178,7 @@ if ($ritualRule.BaseAmount -ne 2) { throw 'Old default ritual amount not convert
 $ritualRule.BaseAmount = 15000; $freshSettings.Sanitize()
 if ([Math]::Abs($ritualRule.BaseAmount - 1.5) -gt 0.00001) { throw 'Custom ritual amount not converted' }
 $ritualRule.BaseAmount = 2
+if ($freshSettings.Rule('bump:raidWiped',0.5,$true).BaseAmount -ne 0.5) { throw 'Raid wiped-out default missing' }
 $workerType=$modAssembly.GetType('Deterrence.RitualReputation')
 if ($workerType.BaseType.FullName -ne 'RimWorld.RitualAttachableOutcomeEffectWorker') { throw 'Wrong ritual extension point' }
 [xml]$ritualXml=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Defs\Rituals\ReputationReward.xml') -Raw

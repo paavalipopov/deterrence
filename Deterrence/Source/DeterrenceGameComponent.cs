@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using Verse;
+using Verse.AI.Group;
 
 namespace Deterrence
 {
@@ -38,6 +39,8 @@ namespace Deterrence
         private readonly HashSet<Thing> trackedOrgans = new HashSet<Thing>();
         internal void TrackOrgan(Thing thing) { if (thing != null && !thing.Destroyed) trackedOrgans.Add(thing); }
         private List<int> creditedDeaths = new List<int>();
+        private List<RaidRecord> raids = new List<RaidRecord>();
+        private readonly Dictionary<int, RaidRecord> raidByMember = new Dictionary<int, RaidRecord>();
         private readonly HashSet<int> deathIds = new HashSet<int>();
 
         public DeterrenceGameComponent(Game game) { }
@@ -90,6 +93,7 @@ namespace Deterrence
             Scribe_Collections.Look(ref gearSnapshots, "antiwealthGearSnapshots", LookMode.Deep);
             Scribe_Collections.Look(ref wealthHistory, "antiwealthWealthHistory", LookMode.Deep);
             Scribe_Collections.Look(ref creditedDeaths, "antiwealthCreditedDeaths", LookMode.Value);
+            Scribe_Collections.Look(ref raids, "deterrenceRaids", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 factionLedgers = factionLedgers ?? new List<DeterrenceLedger>();
@@ -109,6 +113,8 @@ namespace Deterrence
                 deathIds.Clear();
                 creditedDeaths = creditedDeaths ?? new List<int>();
                 foreach (int id in creditedDeaths) deathIds.Add(id);
+                raids = raids ?? new List<RaidRecord>();
+                IndexRaids();
                 HistoryRevision++;
             }
         }
@@ -328,6 +334,54 @@ namespace Deterrence
         }
 
         // Eligibility and original gear are captured before death clears mental/guest state.
+        // Follow hostile groups on colony maps until every member is beaten or one gets away.
+        internal void NotifyRaiderLost(Lord lord, Map map, Pawn pawn, PawnLostCondition condition)
+        {
+            if (lord?.faction == null || pawn == null || map == null || !map.IsPlayerHome || !lord.faction.HostileTo(Faction.OfPlayer)) return;
+            var raid = raids.Find(r => r.LordId == lord.loadID);
+            if (raid == null)
+            {
+                raids.RemoveAll(r => Now - r.Day > 30);
+                IndexRaids();
+                raid = new RaidRecord { LordId = lord.loadID, MapId = map.uniqueID, FactionName = lord.faction.Name, Day = Now };
+                raids.Add(raid);
+            }
+            if (!raid.Members.Contains(pawn.thingIDNumber)) raid.Members.Add(pawn.thingIDNumber);
+            raidByMember[pawn.thingIDNumber] = raid;
+            if (!RaidRecord.Beaten(condition)) raid.Escaped = true;
+
+            // The last member is gone and nobody escaped: reward the deaths so far.
+            if (lord.ownedPawns.Count > 0 || raid.Escaped || raid.Wiped) return;
+            raid.Wiped = true;
+            AwardWipedRaid(map, raid, raid.Gains);
+        }
+
+        // Deaths of a wiped raid's downed members, after it ended, add their share too.
+        private void NoteRaidDeath(Pawn pawn, Map map, double gain)
+        {
+            if (gain <= 0 || !raidByMember.TryGetValue(pawn.thingIDNumber, out var raid)) return;
+            raid.Gains += gain;
+            if (raid.Wiped) AwardWipedRaid(map, raid, gain);
+        }
+
+        private void AwardWipedRaid(Map map, RaidRecord raid, double gains)
+        {
+            if (gains <= 0) return;
+            RecordAct(map, "Raid wiped out: " + raid.FactionName, "bump:raidWiped", settings =>
+            {
+                var rule = settings.Rule("bump:raidWiped", 0.5f);
+                return rule.Enabled ? gains * rule.BaseAmount : 0;
+            }, out _);
+        }
+
+        private void IndexRaids()
+        {
+            raids.RemoveAll(r => r == null);
+            raidByMember.Clear();
+            foreach (var raid in raids)
+                foreach (int member in raid.Members) raidByMember[member] = raid;
+        }
+
         internal void RegisterDeath(Pawn pawn, Map map, float combatPower, double gearValue, bool wasPrisoner)
         {
             if (pawn == null || !pawn.Dead || map == null || !map.IsPlayerHome) return;
@@ -338,10 +392,11 @@ namespace Deterrence
                 string sourceKey = "bump:" + kind;
                 if (RecordAct(map, "Hostile death: " + pawn.LabelShort, sourceKey, settings =>
                     SourceMath.DeathBump(combatPower, settings.Rule(sourceKey, settings.LegacyDefault(sourceKey)), population,
-                        pawn.RaceProps.Humanlike && settings.IncludeHumanGear ? gearValue : 0, settings.HumanGearFraction), out _))
+                        pawn.RaceProps.Humanlike && settings.IncludeHumanGear ? gearValue : 0, settings.HumanGearFraction), out double gain))
                 {
                     deathIds.Add(pawn.thingIDNumber);
                     creditedDeaths.Add(pawn.thingIDNumber);
+                    NoteRaidDeath(pawn, map, gain);
                 }
             }
             double day = Now;

@@ -300,6 +300,7 @@ if __name__ == "__main__":
         "Gear": "Gain = (power × weight + gear × share) × colony factor",
         "Act": "Gain = amount × colony factor",
         "Ritual": "Gain = multiple × reference balance × colony factor",
+        "RaidWiped": "Gain = multiple × raid's death gains",
         "Daily": "Daily rate = rate × exposure × colony factor",
         "Stock": "Deterrence = stock value × multiplier",
         "Defenses": "Deterrence = defense value × multiplier",

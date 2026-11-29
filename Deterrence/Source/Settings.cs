@@ -164,6 +164,7 @@ namespace Deterrence
             Rule("bump:amputation", 500);
             Rule("bump:execution", 2000);
             Rule("bump:ritual", 2);
+            Rule("bump:raidWiped", 0.5f);
             foreach (var key in ruleIndex.Keys.Where(key => !RuleGrouping.IsSupported(key)).ToArray()) ruleIndex.Remove(key);
             Rules.RemoveAll(r => !RuleGrouping.IsSupported(r.Key));
         }
@@ -204,6 +205,7 @@ namespace Deterrence
                 case "bump:amputation": return 500;
                 case "bump:execution": return 2000;
                 case "bump:ritual": return 2;
+                case "bump:raidWiped": return 0.5f;
                 case "organs:local": return 0.75f;
                 case "defenses:local": return 1;
                 case "remains:animal": return 1;
@@ -346,7 +348,7 @@ namespace Deterrence
                     if (rule.BaseAmount > 50) rule.BaseAmount = rule.BaseAmount == 5000 ? 2 : rule.BaseAmount / RecoveryReference;
                     rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 10);
                 }
-                if (rule.Key == "organs:local" || rule.Key == "defenses:local")
+                if (rule.Key == "organs:local" || rule.Key == "defenses:local" || rule.Key == "bump:raidWiped")
                 {
                     rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 5);
                     rule.PopulationExponent = 0;
