@@ -267,6 +267,15 @@ namespace Deterrence
             return pawn.health.hediffSet.hediffs.Any(h => h.def.defName == "Scaria");
         }
 
+        // A body counts if the Remains meter already holds it or would admit it, as on the next refresh.
+        internal static bool CountsAsRemains(Corpse corpse)
+        {
+            var pawn = corpse?.InnerPawn;
+            if (pawn == null) return false;
+            var component = Current.Game?.GetComponent<DeterrenceGameComponent>();
+            return component?.globalLedger.TracksBody(pawn.thingIDNumber, corpse.thingIDNumber) == true || EligibleRemains(pawn);
+        }
+
         // Unrecorded bodies, such as those from before the mod was enabled, use status at death.
         // Older humanlike bodies infer that status from current relations when first observed.
         internal static bool EligibleRemains(Pawn pawn)

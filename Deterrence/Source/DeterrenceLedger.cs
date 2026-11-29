@@ -52,6 +52,10 @@ namespace Deterrence
             if (Scribe.mode == LoadSaveMode.PostLoadInit) IndexEntries();
         }
 
+        // Whether this body already counts as remains.
+        internal bool TracksBody(int pawnId, int corpseId)
+            => byKey.TryGetValue("remains:" + pawnId, out var entry) && entry.CorpseId == corpseId;
+
         private void IndexEntries()
         {
             entries = entries ?? new List<LedgerEntry>();

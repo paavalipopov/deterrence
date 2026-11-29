@@ -164,7 +164,7 @@ namespace DeterrenceTests
                 Check(AccessTools.Method(menu,"Owner").Invoke(null,new object[]{new ThingFilter()}) == null,
                     "non-storage filters are excluded");
                 Check(((string[])AccessTools.Field(menu,"Titles").GetValue(null)).SequenceEqual(new[]{
-                    "Allowed status at death","Allowed faction status","Allowed factions"}),"exact branch names and order");
+                    "Counts toward deterrence","Allowed status at death","Allowed faction status","Allowed factions"}),"exact branch names and order");
                 var search = new QuickSearchFilter { Text = "Allowed status at death" };
                 var tree = new Listing_TreeThingFilter(settings.filter,zoneStorage.GetParentStoreSettings()?.filter,null,null,null,search);
                 var matches = AccessTools.Method(typeof(Listing_TreeThingFilter),"ThisOrDescendantsVisibleAndMatchesSearch");
