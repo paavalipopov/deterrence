@@ -117,26 +117,22 @@ namespace Deterrence
                 if (node.Children.Count > 0 && Widgets.ButtonText(new Rect(row.x + indent + 3, row.y + 5, 24, 27),
                     expanded.Contains(node.Key) ? "-" : "+")) Toggle(node.Key);
                 var target = node.TargetId >= 0 ? ledger.TargetFor(node.TargetId) : null;
-                if (target != null && !target.Destroyed && target.MapHeld == map && target.SpawnedOrAnyParentSpawned)
+                Thing visibleTarget = target != null && !target.Destroyed && target.MapHeld == map && target.SpawnedOrAnyParentSpawned
+                    ? ThingOwnerUtility.GetFirstSpawnedParentThing(target) ?? target : null;
+                if (visibleTarget != null)
                 {
-                    var visibleTarget = ThingOwnerUtility.GetFirstSpawnedParentThing(target) ?? target;
-                    Rect jump = new Rect(row.xMax - 27, row.y + 6, 24, 24);
-                    TooltipHandler.TipRegion(jump, "Show on map");
-                    if (Widgets.ButtonImage(jump, TexButton.NextBig))
-                    {
-                        CameraJumper.TryJumpAndSelect(visibleTarget);
-                        Find.MainTabsRoot.SetCurrentTab(null);
-                    }
-                    if (Mouse.IsOver(jump) && Event.current.type == EventType.Repaint)
-                        GenDraw.DrawArrowPointingAt(visibleTarget.DrawPos);
+                    // Select the thing, or the grave or container holding it, and keep this window open.
+                    if (Find.Selector.IsSelected(visibleTarget)) Widgets.DrawHighlightSelected(row);
+                    if (Mouse.IsOver(row) && Event.current.type == EventType.Repaint) GenDraw.DrawArrowPointingAt(visibleTarget.DrawPos);
+                    if (Widgets.ButtonInvisible(row)) CameraJumper.TryJumpAndSelect(visibleTarget);
                 }
                 DrawRow(row, node.Label, node.State, Money(node.Credit), node.Change, indent + 31);
                 Rect labelHit = new Rect(row.x + indent + 30, row.y, Math.Max(0, row.width * 0.45f - indent - 30), row.height);
-                TooltipHandler.TipRegion(new Rect(row.x, row.y, row.width - 30, row.height), node.Label + "\n" + node.Tip);
+                TooltipHandler.TipRegion(row, node.Label + "\n" + node.Tip + (visibleTarget != null ? "\n\nClick to select it on the map." : ""));
                 if (node.Children.Count > 0 && Widgets.ButtonInvisible(labelHit)) Toggle(node.Key);
             }
             Widgets.EndScrollView();
-            Widgets.Label(new Rect(0, inRect.height - 29, inRect.width - 130, 28), "Expand a meter for its contributors. Updates hourly.");
+            Widgets.Label(new Rect(0, inRect.height - 29, inRect.width - 130, 28), "Expand a meter for its contributors. Click a body, organ or defense to select it. Updates hourly.");
             var branches = MeterTree.All(nodes).Where(n => n.Children.Count > 0).ToList();
             if (branches.Count > 0)
             {

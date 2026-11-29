@@ -498,6 +498,16 @@ internal static class Program
             Equal(3650, MeterTree.All(tree).Where(n=>n.Children.Count==0).Sum(n=>n.Credit));
             Require(MeterTree.All(tree).Any(n=>n.State=="Buried"), "Burial state lost");
         });
+        Check("bodies are listed from least to most deterrence", () =>
+        {
+            var bodies = new[] {
+                new LedgerValues { Key="remains:1", SourceKey="remains:human", Label="Ann (remains)", CorpseId=1, MapId=7, Active=true, Balance=300 },
+                new LedgerValues { Key="remains:2", SourceKey="remains:human", Label="Bob (remains)", CorpseId=2, MapId=7, Active=true, Balance=100 },
+                new LedgerValues { Key="remains:3", SourceKey="remains:human", Label="Cid (remains)", CorpseId=3, MapId=7, Active=false, Balance=200, EndDay=0, DecayDuration=10 } };
+            var roots = MeterTree.Build(MeterGrouping.Build(bodies,7), Array.Empty<OrganStockValues>(), 1);
+            var human = MeterTree.All(roots).First(n=>n.Key.EndsWith(":human"));
+            Require(string.Join(",", human.Children.Select(n=>n.Credit)) == "100,200,300", "Bodies not sorted by deterrence");
+        });
         Check("hazard tooltips compare raw exposure and rate with what counts", () =>
         {
             var heat = new LedgerValues { Key="climate:heat:7", SourceKey="climate:heat", Label="Extreme outdoor heat", MapId=7, Active=true,

@@ -100,10 +100,11 @@ namespace Deterrence
                                 : kind == "defenses" ? "Market value of your turrets and traps times your multiplier. Ends when they are destroyed or removed."
                                 : "Includes buried bodies and any remains already fading." + CurveNote(entries) };
                         if (kind == "organs" && stock.Count > 0)
-                            foreach (var item in stock.OrderBy(s => s.Label).ThenBy(s => s.Key))
+                            foreach (var item in stock.OrderBy(s => s.Credit).ThenBy(s => s.Label).ThenBy(s => s.Key))
                                 child.Children.Add(new MeterNode { Key = item.Key, Label = item.Label, Credit = item.Credit, TargetId = item.TargetId, State = "Present", Change = "Kept",
                                     Tip = "Market value: " + Money(item.MarketValue) + ". Quantity: " + item.Count + "." });
-                        else foreach (var entry in entries.OrderByDescending(e => e.Active).ThenBy(e => e.Label).ThenBy(e => e.Key))
+                        // Least deterrence first.
+                        else foreach (var entry in entries.OrderBy(e => CreditMath.Positive(e.Balance)).ThenBy(e => e.Label).ThenBy(e => e.Key))
                             child.Children.Add(EntryNode(entry, now));
                         root.Children.Add(child);
                     }
