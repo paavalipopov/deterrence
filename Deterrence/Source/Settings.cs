@@ -52,6 +52,9 @@ namespace Deterrence
         public float SlowdownScale = 20000;
         public float RecoveryDays = 10;
         public float RecoveryReference = 10000;
+
+        // Acts gain their amount once; the ritual reward is a multiple of the reference balance.
+        internal float ActScale(string key) => key == "bump:ritual" ? RecoveryReference : 1;
         public float CorpsePerCombatPower = 5;
         public float FalloutPerDay = 4000;
         private const float DefaultTemperatureRate = 1000;
@@ -160,7 +163,7 @@ namespace Deterrence
             Rule("bump:failedSurgery", 333);
             Rule("bump:amputation", 500);
             Rule("bump:execution", 2000);
-            Rule("bump:ritual", 5000);
+            Rule("bump:ritual", 2);
             foreach (var key in ruleIndex.Keys.Where(key => !RuleGrouping.IsSupported(key)).ToArray()) ruleIndex.Remove(key);
             Rules.RemoveAll(r => !RuleGrouping.IsSupported(r.Key));
         }
@@ -200,7 +203,7 @@ namespace Deterrence
                 case "bump:failedSurgery": return 333;
                 case "bump:amputation": return 500;
                 case "bump:execution": return 2000;
-                case "bump:ritual": return 5000;
+                case "bump:ritual": return 2;
                 case "organs:local": return 0.75f;
                 case "defenses:local": return 1;
                 case "remains:animal": return 1;
@@ -337,6 +340,12 @@ namespace Deterrence
             foreach (var rule in Rules)
             {
                 rule.SanitizeValues();
+                if (rule.Key == "bump:ritual")
+                {
+                    // The ritual reward is a multiple of the reference balance. Larger values are old absolute amounts.
+                    if (rule.BaseAmount > 50) rule.BaseAmount = rule.BaseAmount == 5000 ? 2 : rule.BaseAmount / RecoveryReference;
+                    rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 10);
+                }
                 if (rule.Key == "organs:local" || rule.Key == "defenses:local")
                 {
                     rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 5);

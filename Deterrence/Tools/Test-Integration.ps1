@@ -170,8 +170,13 @@ $missingBody.Advance($missingBody.EndDay + $missingBody.DecayDuration)
 if ($missingBody.Balance -ne 0) { throw 'Removed corpse credit never expired' }
 'PASS disappearance reconciliation: missing corpse fades once to zero; buried corpse remains'
 
-$ritualRule=$freshSettings.Rule('bump:ritual',5000,$true)
-if ($ritualRule.BaseAmount -ne 5000) { throw 'Ritual reward default missing' }
+$ritualRule=$freshSettings.Rule('bump:ritual',2,$true)
+if ($ritualRule.BaseAmount -ne 2) { throw 'Ritual reward default missing' }
+$ritualRule.BaseAmount = 5000; $freshSettings.Sanitize()
+if ($ritualRule.BaseAmount -ne 2) { throw 'Old default ritual amount not converted' }
+$ritualRule.BaseAmount = 15000; $freshSettings.Sanitize()
+if ([Math]::Abs($ritualRule.BaseAmount - 1.5) -gt 0.00001) { throw 'Custom ritual amount not converted' }
+$ritualRule.BaseAmount = 2
 $workerType=$modAssembly.GetType('Deterrence.RitualReputation')
 if ($workerType.BaseType.FullName -ne 'RimWorld.RitualAttachableOutcomeEffectWorker') { throw 'Wrong ritual extension point' }
 [xml]$ritualXml=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Defs\Rituals\ReputationReward.xml') -Raw

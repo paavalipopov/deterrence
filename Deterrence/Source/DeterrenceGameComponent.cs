@@ -291,7 +291,7 @@ namespace Deterrence
         {
             int population = map.mapPawns.FreeColonistsCount;
             return RecordAct(map, note, sourceKey, settings =>
-                settings.Rule(sourceKey, settings.LegacyDefault(sourceKey)).AmountFor(population), out globalAmount);
+                settings.Rule(sourceKey, settings.LegacyDefault(sourceKey)).AmountFor(population) * settings.ActScale(sourceKey), out globalAmount);
         }
 
         internal double RegisterRitual(Map map, string name)

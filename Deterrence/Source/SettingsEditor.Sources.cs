@@ -72,7 +72,8 @@ namespace Deterrence
                 else if (Mouse.IsOver(row)) Widgets.DrawHighlight(row);
                 string state=SourceState(source,settings);
                 string amount=source.Rule.BaseAmount.ToString("0.##") + (source.Rule.Key=="organs:local" || source.Rule.Key=="defenses:local" ? "x value"
-                    : IsPerPower(source.Rule.Key) ? " per power" : RuleGrouping.IsBump(source.Rule.Key) ? " per act" : "/day");
+                    : IsPerPower(source.Rule.Key) ? " per power" : source.Rule.Key=="bump:ritual" ? "x reference"
+                    : RuleGrouping.IsBump(source.Rule.Key) ? " per act" : "/day");
                 Widgets.Label(row.ContractedBy(4),source.Name.Truncate(row.width-8)+"\n"+(state=="On" ? amount : state));
                 TooltipHandler.TipRegion(row,source.Name+"\n"+source.Unit+"\n"+state);
                 if (Widgets.ButtonInvisible(row)) SelectSource(source.Rule.Key);
@@ -104,11 +105,21 @@ namespace Deterrence
             if(rule.Key=="climate:heat") GlobalSlider(listing,"Heat threshold (C)",ref settings.HeatThreshold,Math.Max(-100,settings.ColdThreshold),150,1);
             if(rule.Key=="climate:cold") GlobalSlider(listing,"Cold threshold (C)",ref settings.ColdThreshold,-150,Math.Min(100,settings.HeatThreshold),1);
             DrawSourceEquation(listing, rule.Key, settings);
-            HelpUI.Label(listing,(IsPerPower(rule.Key) ? "Weight per combat power" : act ? "Deterrence per act" : "Initial daily rate")
-                +": "+rule.BaseAmount.ToString("0.##"),source.Unit+". "+(IsPerPower(rule.Key)
-                ? "Combat power is a fixed pawn-kind rating; injuries and skills do not change it."
-                : act ? "Adds this amount once per qualifying act, before colony scaling." : EnvironmentHelp(rule.Key)));
-            AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,1000000,IsPerPower(rule.Key)?0.1f:25,IsPerPower(rule.Key)?10:20000);
+            bool ritual=rule.Key=="bump:ritual";
+            if(ritual)
+            {
+                HelpUI.Label(listing,"Multiple of reference balance: "+rule.BaseAmount.ToString("0.##")+" ("+F(rule.BaseAmount*settings.RecoveryReference)+" now)",
+                    "The reference balance is on the Curves tab. A gain equal to it fades in the reference duration, so 2 lasts about 1.4 times as long. Colony scaling applies after.");
+                AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,10,0.1f,10);
+            }
+            else
+            {
+                HelpUI.Label(listing,(IsPerPower(rule.Key) ? "Weight per combat power" : act ? "Deterrence per act" : "Initial daily rate")
+                    +": "+rule.BaseAmount.ToString("0.##"),source.Unit+". "+(IsPerPower(rule.Key)
+                    ? "Combat power is a fixed pawn-kind rating; injuries and skills do not change it."
+                    : act ? "Adds this amount once per qualifying act, before colony scaling." : EnvironmentHelp(rule.Key)));
+                AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,1000000,IsPerPower(rule.Key)?0.1f:25,IsPerPower(rule.Key)?10:20000);
+            }
             if(rule.Key=="remains:animal") DrawAnimalPresets(listing,rule);
             if(rule.Key=="bump:human")
             {
@@ -287,7 +298,7 @@ namespace Deterrence
         }
 
         private static RuleValues PreviewRule(Source source,DeterrenceSettings settings)
-            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount,
+            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount*settings.ActScale(source.Rule.Key),
                 PopulationExponent=source.Rule.PopulationExponent,ReferencePopulation=source.Rule.ReferencePopulation,
                 Enabled=source.Installed && source.Rule.Enabled && CategoryEnabled(source,settings) };
 
@@ -330,6 +341,8 @@ namespace Deterrence
             { name = "Gear"; formula = "Gain = (power × weight + gear × share) × colony factor"; }
             else if (RuleGrouping.IsDeathBump(key))
             { name = "Death"; formula = "Gain = combat power × weight × colony factor"; }
+            else if (key == "bump:ritual")
+            { name = "Ritual"; formula = "Gain = multiple × reference balance × colony factor"; }
             else if (RuleGrouping.IsBump(key))
             { name = "Act"; formula = "Gain = amount × colony factor"; }
             else
@@ -379,7 +392,7 @@ namespace Deterrence
                     source.Group=RuleGrouping.IsDeathBump(rule.Key)?"Hostile deaths":kind=="ritual"?"Rituals":"Prisoner treatment";
                     source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="ritual"?30
                         :kind=="organ"?20:kind=="failedSurgery"?21:kind=="amputation"?22:23;
-                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":"Deterrence / qualifying act";
+                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":kind=="ritual"?"Multiple of the reference balance":"Deterrence / qualifying act";
                     source.Installed=kind!="ritual"||ideology; source.Requirement="Requires Ideology";
                 }
                 else
@@ -404,7 +417,7 @@ namespace Deterrence
             if(key=="defenses:local") return "Your turrets, including mortars, and traps count their market value while they stand. Walls, sandbags and embrasures do not count.";
             if(key=="remains:animal") return "Hostile/manhunter animals only; ordinary hunted animals do not count. Rot does not reduce this amount.";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "Hostile bodies count while kept, including graves and sarcophagi. Each body's fade is independent. Gear affects death gains on Reputation, not bodies.";
-            if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically.";
+            if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically. The gain is a multiple of the reference balance on Curves: 2 × 10,000 = 20,000 by default.";
             if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Remains.";
             if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own fixed amount, not the harvest amount.";
             if(key=="bump:amputation") return "Successful prisoner removal without a harvested organ, including a prosthetic installed over a healthy part. One surgery earns one outcome.";
