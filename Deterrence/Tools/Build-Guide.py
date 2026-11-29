@@ -200,7 +200,7 @@ Choose any combination inside a branch. All three branches and the vanilla filte
 | **Reputation** | A qualifying death, prisoner surgery or execution, or ritual adds a one-time gain to one shared balance. | Fading starts immediately. Every positive gain adds to what remains and restarts the shared fade. |
 | **Hazards** | Pollution, toxic conditions, hostile hives, and outdoor extremes accumulate with diminishing returns. | Each source type fades separately after its exposure ends. |
 
-Open meters from the shield badge beside **World**, or use **Open meters** at the bottom of Formula. The pie chart shows how much Remains, Reputation, and Hazards each contribute to the current map. Hover a slice or legend entry for its amount and percentage. Expand a meter to see its sources. Body rows identify burials, and arrows locate a body, grave, organ, or container.
+Open meters from the shield badge beside **World**, or use **Open meters** at the bottom of Formula. The pie chart shows how much Remains, Reputation, and Hazards each contribute to the current map. Hover a slice or legend entry for its amount and percentage. Expand a meter to see its sources. Body rows identify burials, and arrows locate a body, grave, organ, or container. Hover Remains to compare kept bodies' value before and after the remains curve. Hover a hazard to compare its raw exposure and daily rate with what counts after the slowdown.
 
 ## Remains: bodies and organs
 
