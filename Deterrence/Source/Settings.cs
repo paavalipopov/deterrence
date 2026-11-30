@@ -50,7 +50,7 @@ namespace Deterrence
             => CreditMath.Duration(hazard && FadeByHistory ? area : balance, RecoveryDays,
                 hazard && FadeByHistory ? FadeReferenceArea : RecoveryReference, RecoveryExponent);
         public float SlowdownScale = 20000;
-        public float RecoveryDays = 10;
+        public float RecoveryDays = 14;
         public float RecoveryReference = 10000;
 
         // One-time acts are multiples of the reference balance.
@@ -265,7 +265,7 @@ namespace Deterrence
             Scribe_Values.Look(ref GrowthByRate, "growthByRate");
             Scribe_Values.Look(ref SlowdownDays, "slowdownDays", 10);
             Scribe_Values.Look(ref SlowdownScale, "slowdownScale", 20000);
-            Scribe_Values.Look(ref RecoveryDays, "recoveryDays", 10);
+            Scribe_Values.Look(ref RecoveryDays, "recoveryDays", 14);
             Scribe_Values.Look(ref RecoveryReference, "recoveryReference", 10000);
             Scribe_Values.Look(ref CorpsePerCombatPower, "corpsePerCombatPower", 10);
             Scribe_Values.Look(ref FalloutPerDay, "falloutPerDay", 4000);
@@ -316,7 +316,7 @@ namespace Deterrence
         public void Sanitize()
         {
             SlowdownScale = Mathf.Clamp((float)CreditMath.Positive(SlowdownScale, 20000), 100, 1000000);
-            RecoveryDays = Mathf.Clamp((float)CreditMath.Positive(RecoveryDays, 10), 1, 60);
+            RecoveryDays = Mathf.Clamp((float)CreditMath.Positive(RecoveryDays, 14), 1, 60);
             RecoveryReference = Mathf.Clamp((float)CreditMath.Positive(RecoveryReference, 10000), 100, 1000000);
             CorpsePerCombatPower = ClampRate(CorpsePerCombatPower, 100);
             FalloutPerDay = ClampRate(FalloutPerDay);

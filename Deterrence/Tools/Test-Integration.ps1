@@ -277,6 +277,7 @@ if (($original.a -join ',') -ne '0,255,0,0,255,0' -or ($reduced.a -join ',') -ne
 
 $curveSettings = [Activator]::CreateInstance($settingsType)
 $curveSettings.FadeByHistory = $true
+$curveSettings.RecoveryDays = 10
 $curveSettings.GrowthShape = 0
 $historyLedger = [Activator]::CreateInstance($ledgerType)
 $historyEntries = $ledgerType.GetField('entries',$flags).GetValue($historyLedger)
