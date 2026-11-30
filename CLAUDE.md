@@ -53,6 +53,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     - Options define r = Threat / Base per arriving faction (profile plus Warnings > Weight of own dead). Wanderers use the colony's r.
     - Deter outsider arrivals: rate = vanilla x (1 - s (1 - r)^p), with s for raids and s for traders and visitors, and a shared p.
     - Raiders retreat sooner: retreat threshold = vanilla threshold x (1 - s (1 - r)^p), where the vanilla threshold is 40-70%.
+    - Victories abroad: a destroyed faction base or a cleared site with beaten enemies adds Reputation to every colony.
     - Test-bed support in `Build.ps1` and `Tools`.
 - `Assemblies\Deterrence.dll` is current, and the Build workflow passes the unit and integration tests.
 - Not yet verified: the headless storage test and the in-game checks below.
@@ -62,6 +63,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     - With Raiders retreat sooner enabled and heavy deterrence, a raid should flee after fewer losses than usual.
     - Harvest a prisoner organ, save and reload, and send it out and back with a caravan. It should keep counting.
     - The surface discount should match the value before the precomputed floor table.
+    - Destroy a faction base and clear a quest outpost: every colony's Reputation gains once, and an enemy-free site gains nothing.
 - Open work:
     - Calibrate Warnings and Hazards defaults on their shared growth curve.
     - Decide whether small threats (single maddened animals) should use unadjusted points.
