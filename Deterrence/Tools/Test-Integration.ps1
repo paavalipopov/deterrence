@@ -179,6 +179,13 @@ $ritualRule.BaseAmount = 15000; $freshSettings.Sanitize()
 if ([Math]::Abs($ritualRule.BaseAmount - 1.5) -gt 0.00001) { throw 'Custom ritual amount not converted' }
 $ritualRule.BaseAmount = 2
 if ($freshSettings.Rule('bump:raidWiped',0.5,$true).BaseAmount -ne 0.5) { throw 'Raid wiped-out default missing' }
+$organAct=$freshSettings.Rule('bump:organ',0.1,$true)
+if ([Math]::Abs($organAct.BaseAmount - 0.1) -gt 0.00001) { throw 'Organ harvest default is not a reference multiple' }
+$organAct.BaseAmount = 1000; $freshSettings.Sanitize()
+if ([Math]::Abs($organAct.BaseAmount - 0.1) -gt 0.00001) { throw 'Old default organ harvest not converted' }
+$organAct.BaseAmount = 1500; $freshSettings.Sanitize()
+if ([Math]::Abs($organAct.BaseAmount - 0.15) -gt 0.00001) { throw 'Custom organ harvest not converted' }
+$organAct.BaseAmount = 0.1
 $workerType=$modAssembly.GetType('Deterrence.RitualReputation')
 if ($workerType.BaseType.FullName -ne 'RimWorld.RitualAttachableOutcomeEffectWorker') { throw 'Wrong ritual extension point' }
 [xml]$ritualXml=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Defs\Rituals\ReputationReward.xml') -Raw

@@ -24,6 +24,15 @@ namespace Deterrence
         public static bool IsBump(string key) => key != null && key.StartsWith("bump:", StringComparison.Ordinal);
         public static bool IsDeathBump(string key)
             => key == "bump:human" || key == "bump:mech" || key == "bump:animal";
+        // One-time acts are multiples of the reference balance, so they keep their fade time when it changes.
+        public static bool IsReferenceAct(string key)
+            => key == "bump:organ" || key == "bump:failedSurgery" || key == "bump:amputation" || key == "bump:execution" || key == "bump:ritual";
+
+        // Fixed amounts these acts used before they became multiples.
+        public static float OldFixedAmount(string key)
+            => key == "bump:organ" ? 1000 : key == "bump:failedSurgery" ? 333 : key == "bump:amputation" ? 500
+                : key == "bump:execution" ? 2000 : key == "bump:ritual" ? 5000 : 0;
+
         public static string ConditionMeter(int mapId, string defName) => "condition:" + mapId + ":" + defName;
         public static string ReputationMeter(int mapId) => "reputation:violence:" + mapId;
 
