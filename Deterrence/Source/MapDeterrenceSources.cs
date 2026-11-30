@@ -33,9 +33,11 @@ namespace Deterrence
         internal List<Thing> Organs => organs ?? (organs = trackedOrgans
             .Where(thing => DeterrenceGameComponent.IsKeptOrgan(thing, Map)).OrderBy(thing => thing.thingIDNumber).ToList());
 
-        // Player turrets, including mortars, and traps.
+        // Player turrets, including mortars, and traps. Turrets that need power count only while powered.
         internal List<Building> Defenses => defenses ?? (defenses = Map.listerBuildings.allBuildingsColonist
-            .Where(building => building is Building_Turret || building is Building_Trap).OrderBy(building => building.thingIDNumber).ToList());
+            .Where(building => (building is Building_Turret || building is Building_Trap)
+                && building.TryGetComp<CompPowerTrader>()?.PowerOn != false)
+            .OrderBy(building => building.thingIDNumber).ToList());
 
         internal List<GameCondition> Conditions
         {
