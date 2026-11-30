@@ -105,7 +105,7 @@ namespace Deterrence
                 : "Turning this off ends maintained/growing contributions on refresh and starts their fade.");
             if(rule.Key=="climate:heat") GlobalSlider(listing,"Heat threshold (C)",ref settings.HeatThreshold,Math.Max(-100,settings.ColdThreshold),150,1);
             if(rule.Key=="climate:cold") GlobalSlider(listing,"Cold threshold (C)",ref settings.ColdThreshold,-150,Math.Min(100,settings.HeatThreshold),1);
-            DrawSourceEquation(listing, rule.Key, settings);
+            DrawSourceEquation(listing, rule.Key, settings, showColonyControls || rule.PopulationExponent > 0);
             if(rule.Key=="bump:raidWiped")
             {
                 HelpUI.Label(listing,"Multiple of the raid's death gains: "+rule.BaseAmount.ToString("0.##"),
@@ -334,7 +334,7 @@ namespace Deterrence
             return "One day active";
         }
 
-        private static void DrawSourceEquation(Listing_Standard listing, string key, DeterrenceSettings settings)
+        private static void DrawSourceEquation(Listing_Standard listing, string key, DeterrenceSettings settings, bool colony)
         {
             string name, formula;
             if (key.StartsWith("remains:", StringComparison.Ordinal))
@@ -349,6 +349,9 @@ namespace Deterrence
             { name = "Act"; formula = "Gain = amount × colony factor"; }
             else
             { name = "Daily"; formula = "Daily rate = rate × exposure × colony factor"; }
+
+            // Drop the colony factor while it is hidden and fixed.
+            if (!colony && formula.Contains(" × colony factor")) { name += "Fixed"; formula = formula.Replace(" × colony factor", ""); }
             HelpUI.Equation(listing, name, formula, SourceHelp(key));
             if (key == "climate:heat" || key == "climate:cold")
                 HelpUI.Equation(listing, key == "climate:heat" ? "HeatExposure" : "ColdExposure",

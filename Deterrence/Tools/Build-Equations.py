@@ -308,3 +308,7 @@ if __name__ == "__main__":
         equation = Equation()
         equation.text(formula)
         equation.save(name)
+        if " × colony factor" in formula:
+            equation = Equation()
+            equation.text(formula.replace(" × colony factor", ""))
+            equation.save(name + "Fixed")
