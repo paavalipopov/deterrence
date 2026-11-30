@@ -81,4 +81,4 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
 - Comments are short phrases with verbs, saying what a block does. Add the why only when it isn't obvious, in at most two lines.
 - Leave a blank line between steps inside a function.
 - Review notes may appear as TODO comments. Answer their questions before changing code.
-- Git: inspect with `git status`, `git diff` and `git log` only. Don't run commands that write (add, commit, push, pull, checkout, stash, reset). Suggest commits as commands instead, with explicit paths and messages of five words or fewer.
+- Git: when asked for a change, make the commits and push them yourself: split by purpose, explicit paths, messages of five words or fewer with no body or trailers. Never force-push or rewrite pushed history.
