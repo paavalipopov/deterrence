@@ -12,10 +12,10 @@ namespace Deterrence
     {
         internal const int Any = -1;
         // Counts: 1 allows bodies that count toward deterrence, 2 those that do not.
-        internal int Counts = Any, Status = Any, Diplomacy = Any;
+        internal int Counts = Any, Status = Any;
         // null accepts future factions too. An empty dictionary accepts nobody.
         internal Dictionary<int, string> Factions;
-        internal bool Unrestricted => Counts == Any && Status == Any && Diplomacy == Any && Factions == null;
+        internal bool Unrestricted => Counts == Any && Status == Any && Factions == null;
         private static readonly ConditionalWeakTable<StorageSettings, CorpseStorageRules> byStore =
             new ConditionalWeakTable<StorageSettings, CorpseStorageRules>();
 
@@ -27,7 +27,7 @@ namespace Deterrence
             if (rules != null && !rules.Unrestricted) byStore.Add(settings, rules);
         }
         internal CorpseStorageRules Clone() => new CorpseStorageRules {
-            Counts = Counts, Status = Status, Diplomacy = Diplomacy,
+            Counts = Counts, Status = Status,
             Factions = Factions == null ? null : new Dictionary<int, string>(Factions)
         };
 
@@ -35,7 +35,6 @@ namespace Deterrence
         {
             Scribe_Values.Look(ref Counts, "counts", Any);
             Scribe_Values.Look(ref Status, "status", Any);
-            Scribe_Values.Look(ref Diplomacy, "diplomacy", Any);
             bool limited = Factions != null;
             Scribe_Values.Look(ref limited, "limitFactions");
             if (limited)
@@ -45,11 +44,10 @@ namespace Deterrence
             }
         }
 
-        internal bool Allows(BurialRecord record, BurialStatus? relation, bool counts)
+        internal bool Allows(BurialRecord record, bool counts)
         {
             return (Counts == Any || (Counts & (counts ? 1 : 2)) != 0)
                 && (Status == Any || (Status & (int)record.Status) != 0)
-                && (Diplomacy == Any || (relation.HasValue && (Diplomacy & (int)relation.Value) != 0))
                 && (Factions == null || Factions.ContainsKey(record.FactionId));
         }
 
@@ -61,8 +59,7 @@ namespace Deterrence
                 if (!__result || !(t is Corpse corpse) || !byStore.TryGetValue(__instance, out var rules)
                     || rules.Unrestricted || corpse.InnerPawn?.RaceProps.Humanlike != true) return;
                 var record = BurialRecord.ForCorpse(corpse.InnerPawn);
-                __result = rules.Allows(record, rules.Diplomacy == Any ? null : BurialRegistry.Current.Relation(record.FactionId),
-                    rules.Counts != Any && DeterrenceGameComponent.CountsAsRemains(corpse));
+                __result = rules.Allows(record, rules.Counts != Any && DeterrenceGameComponent.CountsAsRemains(corpse));
             }
         }
         [HarmonyPatch(typeof(StorageSettings), nameof(StorageSettings.CopyFrom))]

@@ -11,12 +11,11 @@ namespace Deterrence
 {
     internal static class CorpseFilterMenu
     {
-        // Branch order: deterrence, status at death, faction status, factions.
-        internal static readonly string[] Titles = { "Counts toward deterrence", "Allowed status at death", "Allowed faction status", "Allowed factions" };
+        // Branch order: deterrence, status at death, factions.
+        internal static readonly string[] Titles = { "Counts toward deterrence", "Allowed status at death", "Allowed factions" };
         private static readonly string[] Tips = {
             "Whether the body counts toward the Warnings meter: hostile bodies and prisoners who died in the colony.",
             "The pawn’s individual role when they died. Older bodies use a saved estimate from their faction.",
-            "The faction’s current relationship to your colony. Your own faction and factionless pawns pass Any.",
             "The faction the pawn belonged to at death. Any also allows newly generated factions."
         };
         private sealed class Foldouts { public int Open; public Foldouts() { } }
@@ -40,9 +39,9 @@ namespace Deterrence
             if (branch == 0) return new List<KeyValuePair<int, string>> {
                 new KeyValuePair<int, string>(1, "Counts"), new KeyValuePair<int, string>(2, "Does not count")
             };
-            if (branch < 3) return new List<KeyValuePair<int, string>> {
+            if (branch == 1) return new List<KeyValuePair<int, string>> {
                 new KeyValuePair<int, string>(1, "Hostile"), new KeyValuePair<int, string>(2, "Neutral"),
-                new KeyValuePair<int, string>(4, branch == 1 ? "Friendly" : "Allied")
+                new KeyValuePair<int, string>(4, "Friendly")
             };
             var names = new Dictionary<int, string>(BurialRegistry.Current.KnownNames);
             if (rules.Factions != null)
@@ -67,7 +66,7 @@ namespace Deterrence
         }
         private static string Summary(CorpseStorageRules rules, int branch)
         {
-            if (branch == 3)
+            if (branch == 2)
             {
                 var ids = rules.Factions;
                 return ids == null ? "Any" : ids.Count == 0 ? "None" : ids.Count == 1 ? ids.Values.First() : ids.Count + " selected";
@@ -80,20 +79,19 @@ namespace Deterrence
                 case 0: return "None";
                 case 1: return "Hostile";
                 case 2: return "Neutral";
-                case 4: return branch == 1 ? "Friendly" : "Allied";
+                case 4: return "Friendly";
                 case 7: return "3 selected";
                 default: return "2 selected";
             }
         }
 
         private static int Mask(CorpseStorageRules rules, int branch)
-            => branch == 0 ? rules.Counts : branch == 1 ? rules.Status : rules.Diplomacy;
+            => branch == 0 ? rules.Counts : rules.Status;
 
         private static void SetMask(CorpseStorageRules rules, int branch, int mask)
         {
             if (branch == 0) rules.Counts = mask;
-            else if (branch == 1) rules.Status = mask;
-            else rules.Diplomacy = mask;
+            else rules.Status = mask;
         }
 
         [HarmonyPatch(typeof(Listing_TreeThingFilter), "ThisOrDescendantsVisibleAndMatchesSearch")]
@@ -144,22 +142,22 @@ namespace Deterrence
                     bool none = Widgets.ButtonText(new Rect(actions.x + width + 4, actions.y, width, actions.height), "None");
                     if (any || none)
                     {
-                        if (i == 3) rules.Factions = any ? null : new Dictionary<int, string>();
+                        if (i == 2) rules.Factions = any ? null : new Dictionary<int, string>();
                         else SetMask(rules, i, any ? -1 : 0);
                         store.owner.Notify_SettingsChanged();
                     }
                     foreach (var option in choices)
                     {
                         if (search && !titleMatch && !___searchFilter.Matches(option.Value)) continue;
-                        int mask = i == 3 ? 0 : Mask(rules, i);
-                        bool allowed = i == 3 ? rules.Factions == null || rules.Factions.ContainsKey(option.Key)
+                        int mask = i == 2 ? 0 : Mask(rules, i);
+                        bool allowed = i == 2 ? rules.Factions == null || rules.Factions.ContainsKey(option.Key)
                             : (mask & option.Key) != 0;
                         bool next = allowed;
                         Rect choice = Row(__instance, indentLevel + 1);
                         Widgets.CheckboxLabeled(choice, option.Value.Truncate(Mathf.Max(1, choice.width - 26)), ref next);
                         TooltipHandler.TipRegion(choice, option.Value);
                         if (next == allowed) continue;
-                        if (i == 3)
+                        if (i == 2)
                         {
                             if (rules.Factions == null) rules.Factions = choices.ToDictionary(p => p.Key, p => p.Value);
                             if (next) rules.Factions[option.Key] = option.Value;

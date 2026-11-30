@@ -30,8 +30,7 @@ namespace Deterrence
                     string reason = grave?.AssignedPawn != null ? "grave assigned to " + grave.AssignedPawn.LabelShort
                         : rules.Counts != -1 && (rules.Counts & (DeterrenceGameComponent.CountsAsRemains(corpse) ? 1 : 2)) == 0 ? CorpseFilterMenu.Titles[0]
                         : rules.Status != -1 && (rules.Status & (int)record.Status) == 0 ? CorpseFilterMenu.Titles[1]
-                        : rules.Diplomacy != -1 && (!relation.HasValue || (rules.Diplomacy & (int)relation.Value) == 0) ? CorpseFilterMenu.Titles[2]
-                        : rules.Factions != null && !rules.Factions.ContainsKey(record.FactionId) ? CorpseFilterMenu.Titles[3] : "custom filters allow";
+                        : rules.Factions != null && !rules.Factions.ContainsKey(record.FactionId) ? CorpseFilterMenu.Titles[2] : "custom filters allow";
                     Log.Message("[Deterrence] " + corpse.Label + " → " + destination + ": faction #" + record.FactionId
                         + ", diplomacy " + (relation == BurialStatus.Friendly ? "Allied" : relation?.ToString() ?? "none")
                         + ", status " + record.Status + (record.Inferred ? " (inferred)" : " (recorded)")
