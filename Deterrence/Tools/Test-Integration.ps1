@@ -231,7 +231,7 @@ if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot ('..\Textures\' + $button.
 'PASS formula-switch migration and compact Deterrence button beside World'
 
 $meterNodes = [Collections.Generic.List[Deterrence.MeterNode]]::new()
-foreach ($item in @(@('hostile-remains','Remains',10),@('violence','Reputation',20),@('hazards','Hazards',70))) {
+foreach ($item in @(@('hostile-remains','Warnings',10),@('violence','Reputation',20),@('hazards','Hazards',70))) {
     $meter = [Deterrence.MeterNode]::new()
     $meter.Key,$meter.Label,$meter.Credit = $item
     $meterNodes.Add($meter)

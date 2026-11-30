@@ -85,7 +85,7 @@ namespace Deterrence
 
             // Remains are a stock, so they always use K, even when hazards time their slowdown by rate.
             listing.Gap(6);
-            listing.Label("Remains pass the total value of kept bodies through the same curve, with shape p and exposure scale K.");
+            listing.Label("Kept bodies on Warnings pass their total value through the same curve, with shape p and exposure scale K.");
             if (settings.GrowthByRate)
                 GlobalSlider(listing, "Exposure scale", ref settings.SlowdownScale, 100, 1000000, 100, symbol: "K");
             var remains = settings.RemainsGrowth;

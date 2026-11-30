@@ -18,7 +18,7 @@ namespace Deterrence
                     "Controls accumulation from hazards. Turning it off starts fading current hazard balances on refresh.", true);
                 header.Label("Each hazard type builds its own balance while present, then fades after it ends.");
             }
-            else if (tab == (int)SettingsSection.Remains)
+            else if (tab == (int)SettingsSection.Warnings)
             {
                 HelpUI.Checkbox(header, "Enable bodies", ref settings.Corpses,
                     "Controls deterrence from hostile bodies, including burials. Turning it off starts each body's fade on refresh.", true);
@@ -434,11 +434,11 @@ namespace Deterrence
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "Hostile bodies count while kept, including graves and sarcophagi. Each body's fade is independent. Gear affects death gains on Reputation, not bodies.";
             if(key=="bump:raidWiped") return "When every member of a hostile group on a colony map is killed, downed or captured and none escapes, Reputation gains this multiple of what their deaths earned. Downed members who die later add their share.";
             if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically. The gain is a multiple of the reference balance on Curves: 2 × 10,000 = 20,000 by default.";
-            if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Remains.";
+            if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Warnings.";
             if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own amount, not the harvest amount.";
             if(key=="bump:amputation") return "Successful prisoner removal without a harvested organ, including a prosthetic installed over a healthy part. One surgery earns one outcome.";
             if(key=="bump:execution") return "A completed prisoner execution. Prisoners do not also earn ordinary hostile-death gains.";
-            if(RuleGrouping.IsDeathBump(key)) return "One gain per qualifying hostile death. Maintained body value is configured separately under Remains. Prisoner surgeries and executions have separate weights under Prisoner treatment.";
+            if(RuleGrouping.IsDeathBump(key)) return "One gain per qualifying hostile death. Maintained body value is configured separately under Warnings. Prisoner surgeries and executions have separate weights under Prisoner treatment.";
             return EnvironmentHelp(key);
         }
         private static string EnvironmentHelp(string key)

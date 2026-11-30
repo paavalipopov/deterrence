@@ -2,7 +2,7 @@ using System;
 
 namespace Deterrence
 {
-    public enum SettingsSection { Formula, Remains, Reputation, Hazards, Options, Curves, Summary, Presets }
+    public enum SettingsSection { Formula, Warnings, Reputation, Hazards, Options, Curves, Summary, Presets }
 
     public static class RuleGrouping
     {
@@ -40,8 +40,8 @@ namespace Deterrence
         {
             if (key == null) return SettingsSection.Hazards;
             if (IsBump(key)) return SettingsSection.Reputation;
-            if (key == "organs:local" || key == "defenses:local") return SettingsSection.Remains;
-            if (key.StartsWith("remains:", StringComparison.Ordinal)) return SettingsSection.Remains;
+            if (key == "organs:local" || key == "defenses:local") return SettingsSection.Warnings;
+            if (key.StartsWith("remains:", StringComparison.Ordinal)) return SettingsSection.Warnings;
             if (key.StartsWith("pollution:", StringComparison.Ordinal)
                 || key.StartsWith("climate:", StringComparison.Ordinal)
                 || key.StartsWith("terrain:", StringComparison.Ordinal)) return SettingsSection.Hazards;

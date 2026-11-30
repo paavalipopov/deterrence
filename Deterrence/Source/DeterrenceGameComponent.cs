@@ -273,7 +273,7 @@ namespace Deterrence
             return pawn.health.hediffSet.hediffs.Any(h => h.def.defName == "Scaria");
         }
 
-        // A body counts if the Remains meter already holds it or would admit it, as on the next refresh.
+        // A body counts if the Warnings meter already holds it or would admit it, as on the next refresh.
         internal static bool CountsAsRemains(Corpse corpse)
         {
             var pawn = corpse?.InnerPawn;

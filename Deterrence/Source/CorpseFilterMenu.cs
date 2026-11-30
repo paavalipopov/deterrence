@@ -14,7 +14,7 @@ namespace Deterrence
         // Branch order: deterrence, status at death, faction status, factions.
         internal static readonly string[] Titles = { "Counts toward deterrence", "Allowed status at death", "Allowed faction status", "Allowed factions" };
         private static readonly string[] Tips = {
-            "Whether the body counts toward Remains, as in the meters: hostile bodies and prisoners who died in the colony.",
+            "Whether the body counts toward the Warnings meter: hostile bodies and prisoners who died in the colony.",
             "The pawn’s individual role when they died. Older bodies use a saved estimate from their faction.",
             "The faction’s current relationship to your colony. Your own faction and factionless pawns pass Any.",
             "The faction the pawn belonged to at death. Any also allows newly generated factions."

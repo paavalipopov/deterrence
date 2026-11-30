@@ -343,13 +343,13 @@ internal static class Program
                 Require(RuleGrouping.SectionFor(key) == SettingsSection.Hazards, "Wrong habitat group: " + key);
             foreach (string key in new[] { "condition:ToxicFallout", "infestation:hives" })
                 Require(RuleGrouping.SectionFor(key) == SettingsSection.Hazards, "Wrong event group: " + key);
-            Require(RuleGrouping.SectionFor("remains:human") == SettingsSection.Remains, "Remains routing");
+            Require(RuleGrouping.SectionFor("remains:human") == SettingsSection.Warnings, "Remains routing");
             Require(!RuleGrouping.IsSupported("illness:Flu"), "Illness must not be selectable");
         });
         Check("menu section order follows the description", () =>
         {
             string actual = string.Join(",", Enum.GetNames<SettingsSection>());
-            Require(actual == "Formula,Remains,Reputation,Hazards,Options,Curves,Summary,Presets", "Documentation/menu order mismatch");
+            Require(actual == "Formula,Warnings,Reputation,Hazards,Options,Curves,Summary,Presets", "Documentation/menu order mismatch");
         });
         Check("illness migration removes active and recovering legacy sources only", () =>
         {
@@ -474,8 +474,8 @@ internal static class Program
             Equal(0, SourceMath.KeptOrgans(1000, 0, 0.75));
             Equal(0, SourceMath.KeptOrgans(-1000, 1, 0.75));
             Equal(5000, SourceMath.KeptOrgans(1000, 1, 20));
-            Require(RuleGrouping.SectionFor("organs:local") == SettingsSection.Remains, "Organ controls missing from Remains");
-            Require(RuleGrouping.SectionFor("defenses:local") == SettingsSection.Remains, "Defense controls missing from Remains");
+            Require(RuleGrouping.SectionFor("organs:local") == SettingsSection.Warnings, "Organ controls missing from Remains");
+            Require(RuleGrouping.SectionFor("defenses:local") == SettingsSection.Warnings, "Defense controls missing from Remains");
             Equal(1000, SourceMath.Defenses(1000, 1));
             Equal(500, SourceMath.Defenses(1000, 0.5));
             Equal(0, SourceMath.Defenses(1000, 0));

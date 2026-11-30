@@ -32,7 +32,7 @@ namespace Deterrence
 
         public static List<MeterGroup> Build(IEnumerable<LedgerValues> entries, int mapId)
         {
-            var remains = new MeterGroup { Key = "hostile-remains", Label = "Remains", Kind = MeterKind.HostileRemains };
+            var remains = new MeterGroup { Key = "hostile-remains", Label = "Warnings", Kind = MeterKind.HostileRemains };
             var violence = new MeterGroup { Key = "violence", Label = "Reputation", Kind = MeterKind.Violence };
             var result = new List<MeterGroup> { remains, violence };
             foreach (var entry in entries.Where(e => e != null && e.MapId == mapId && (e.Active || e.Balance > 0)))

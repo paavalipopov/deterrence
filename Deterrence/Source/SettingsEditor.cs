@@ -95,7 +95,7 @@ namespace Deterrence
             var listing = HelpUI.SingleColumn(new Listing_Standard()); listing.Begin(view);
             HelpUI.ThreatEquation(listing, settings, centered: true);
             HelpUI.Checkbox(listing, "Enable deterrence", ref settings.Enabled,
-                "Subtracts Remains, Reputation, and Hazards from threat wealth. The meters keep tracking in either mode.", true);
+                "Subtracts Warnings, Reputation, and Hazards from threat wealth. The meters keep tracking in either mode.", true);
             listing.Gap(6);
             HelpUI.Checkbox(listing, "Enable biome factor", ref settings.BiomeWealthScaling,
                 "Multiplies threat wealth by settlement weight raised to Biome strength.", true);
@@ -127,7 +127,7 @@ namespace Deterrence
             if (settings.BiomeWealthScaling || settings.IslandWealthScaling) DrawTerrainPreview(listing, settings);
             listing.GapLine();
             SectionTitle(listing, "Settings guide");
-            listing.Label("Remains: bodies and locally harvested prisoner organs kept at the colony.");
+            listing.Label("Warnings: hostile bodies, kept prisoner organs, and turrets and traps at the colony.");
             listing.Label("Reputation: one-time gains from hostile deaths, prisoner treatment, and ritual rewards.");
             listing.Label("Hazards: pollution, regional devices, toxic weather, hives, and outdoor extremes.");
             listing.Label("Curves: change growth and fading.");
@@ -218,9 +218,9 @@ namespace Deterrence
             listing.GapLine();
             SectionTitle(listing, "Threat ratio");
             HelpUI.ThreatEquation(listing, global);
-            listing.Label("Base is the game's threat wealth after the surface adjustment above. Deterrence is Remains + Reputation + Hazards.");
+            listing.Label("Base is the game's threat wealth after the surface adjustment above. Deterrence is Warnings + Reputation + Hazards.");
             HelpUI.Equation(listing, "ThreatRatio", "r = Threat / Base",
-                "Each arrival uses the profile of the faction that sends it, and Weight of own dead from the Remains tab. Wanderers have no faction and use the colony's r.");
+                "Each arrival uses the profile of the faction that sends it, and Weight of own dead from the Warnings tab. Wanderers have no faction and use the colony's r.");
             listing.Label("r is 1 without deterrence and falls toward 0 as deterrence and the terrain factors remove threat wealth. It is computed for the faction that is coming.");
 
             listing.GapLine();
