@@ -393,9 +393,11 @@ namespace Deterrence
                     string kind=rule.Key.Substring(5);
                     source.Name=kind=="human"?"Hostile human death":kind=="mech"?"Hostile mechanoid death":kind=="animal"?"Hostile / manhunter animal death"
                         :kind=="organ"?"Prisoner organ harvest":kind=="failedSurgery"?"Failed removal surgery":kind=="amputation"?"Amputation (no organ)"
-                        :kind=="execution"?"Prisoner execution":kind=="ritual"?"Ritual reward":kind=="raidWiped"?"Raid wiped out":HumanName(kind);
-                    source.Group=RuleGrouping.IsDeathBump(rule.Key)||kind=="raidWiped"?"Hostile deaths":kind=="ritual"?"Rituals":"Prisoner treatment";
-                    source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="raidWiped"?13:kind=="ritual"?30
+                        :kind=="execution"?"Prisoner execution":kind=="ritual"?"Ritual reward":kind=="raidWiped"?"Raid wiped out"
+                        :kind=="baseDestroyed"?"Faction base destroyed":kind=="siteCleared"?"Site cleared":HumanName(kind);
+                    source.Group=RuleGrouping.IsDeathBump(rule.Key)||kind=="raidWiped"?"Hostile deaths":kind=="ritual"?"Rituals"
+                        :kind=="baseDestroyed"||kind=="siteCleared"?"Victories abroad":"Prisoner treatment";
+                    source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="raidWiped"?13:kind=="ritual"?30:kind=="baseDestroyed"?40:kind=="siteCleared"?41
                         :kind=="organ"?20:kind=="failedSurgery"?21:kind=="amputation"?22:23;
                     source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":kind=="raidWiped"?"Multiple of the raid's death gains":"Deterrence / qualifying act";
                     source.Installed=kind!="ritual"||ideology; source.Requirement="Requires Ideology";
@@ -423,6 +425,8 @@ namespace Deterrence
             if(key=="remains:animal") return "Hostile/manhunter animals only; ordinary hunted animals do not count. Rot does not reduce this amount.";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "Hostile bodies count while kept, including graves and sarcophagi. Each body's fade is independent. Gear affects death gains on Reputation, not bodies.";
             if(key=="bump:raidWiped") return "When every member of a hostile group on a colony map is killed, downed or captured and none escapes, Reputation gains this multiple of what their deaths earned. Downed members who die later add their share.";
+            if(key=="bump:baseDestroyed") return "Defeating a faction base until the game destroys it. Every colony gains this amount, scaled by its own colonists.";
+            if(key=="bump:siteCleared") return "Defeating every enemy at a site, such as a quest outpost or camp. Sites without enemies earn nothing. Every colony gains this amount, scaled by its own colonists.";
             if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically.";
             if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Warnings.";
             if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own fixed amount, not the harvest amount.";

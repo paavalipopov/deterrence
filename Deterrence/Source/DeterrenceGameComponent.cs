@@ -315,6 +315,13 @@ namespace Deterrence
             return globalAmount;
         }
 
+        // Victories away from home credit every colony.
+        internal void RegisterVictoryAbroad(string note, string sourceKey)
+        {
+            foreach (var map in Find.Maps.Where(map => map.IsPlayerHome).ToList())
+                RecordFixedAct(map, note, sourceKey, out _);
+        }
+
         internal void RegisterSurgery(Pawn pawn, Map map, string sourceKey)
         {
             if (pawn == null || map == null || sourceKey == null) return;

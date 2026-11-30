@@ -162,6 +162,8 @@ namespace Deterrence
             Rule("bump:execution", 2000);
             Rule("bump:ritual", 20000);
             Rule("bump:raidWiped", 0.5f);
+            Rule("bump:baseDestroyed", 10000);
+            Rule("bump:siteCleared", 5000);
             foreach (var key in ruleIndex.Keys.Where(key => !RuleGrouping.IsSupported(key)).ToArray()) ruleIndex.Remove(key);
             Rules.RemoveAll(r => !RuleGrouping.IsSupported(r.Key));
         }
@@ -203,6 +205,8 @@ namespace Deterrence
                 case "bump:execution": return 2000;
                 case "bump:ritual": return 20000;
                 case "bump:raidWiped": return 0.5f;
+                case "bump:baseDestroyed": return 10000;
+                case "bump:siteCleared": return 5000;
                 case "organs:local": return 0.75f;
                 case "defenses:local": return 1;
                 case "remains:animal": return 1;

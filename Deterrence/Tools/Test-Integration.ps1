@@ -75,6 +75,8 @@ foreach ($target in @(
     @('RimWorld.Recipe_RemoveBodyPart','ApplyOnPawn'),
     @('RimWorld.Recipe_InstallArtificialBodyPart','ApplyOnPawn'),
     @('Verse.AI.Group.Lord','Notify_PawnLost'),
+    @('RimWorld.Planet.SettlementDefeatUtility','CheckDefeated'),
+    @('RimWorld.Planet.Site','CheckAllEnemiesDefeated'),
     @('RimWorld.Recipe_Surgery','CheckSurgeryFail'),
     @('Verse.Pawn','Kill'),
     @('RimWorld.StorytellerUtility','DefaultParmsNow'),
@@ -86,6 +88,7 @@ foreach ($target in @(
 )) {
     if (!($assembly.GetType($target[0]).GetMethods($flags) | Where-Object Name -eq $target[1])) { throw "Missing patch target $target" }
 }
+if (!$assembly.GetType('RimWorld.Planet.Site').GetField('allEnemiesDefeatedSignalSent',$flags)) { throw 'Missing site cleared signal field' }
 'PASS installed-game patch targets exist; live surgery/execution flows still require in-game testing'
 
 $stockRule = $settings.Rule('organs:local',0.75,$true)
@@ -174,6 +177,7 @@ if ($missingBody.Balance -ne 0) { throw 'Removed corpse credit never expired' }
 $ritualRule=$freshSettings.Rule('bump:ritual',20000,$true)
 if ($ritualRule.BaseAmount -ne 20000) { throw 'Ritual reward default missing' }
 if ($freshSettings.Rule('bump:raidWiped',0.5,$true).BaseAmount -ne 0.5) { throw 'Raid wiped-out default missing' }
+if ($freshSettings.Rule('bump:baseDestroyed',10000,$true).BaseAmount -ne 10000 -or $freshSettings.Rule('bump:siteCleared',5000,$true).BaseAmount -ne 5000) { throw 'Victory abroad defaults missing' }
 $organAct=$freshSettings.Rule('bump:organ',1000,$true)
 if ($organAct.BaseAmount -ne 1000) { throw 'Organ harvest default missing' }
 $organAct.BaseAmount = 5; $freshSettings.Sanitize()
