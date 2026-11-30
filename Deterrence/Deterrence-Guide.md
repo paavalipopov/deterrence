@@ -76,8 +76,10 @@ Your turrets, including mortars, and traps count while they stand: **market valu
 | Prisoner execution | 2,000 |
 | Raid wiped out | 0.5 x the raid's death gains |
 | Selected ritual reward | 20,000 |
+| Faction base destroyed | 10,000 to every colony |
+| Site cleared | 5,000 to every colony |
 
-A raid is wiped out when every member of a hostile group on a colony map is killed, downed, captured or enslaved and none escapes. Its bonus is a multiple of what its members' deaths earned, so the default 0.5 makes the raid worth 1.5 times in all; downed members who die later add their share. One surgery earns one outcome. A prosthetic installed over a healthy prisoner part counts as an organ harvest if that part drops an organ, otherwise as an amputation; a failed install counts nothing. Prisoner deaths do not also earn ordinary hostile-death gains. Human gear is captured before downing or direct death; stripping afterward cannot rewrite it.
+A raid is wiped out when every member of a hostile group on a colony map is killed, downed, captured or enslaved and none escapes. Its bonus is a multiple of what its members' deaths earned, so the default 0.5 makes the raid worth 1.5 times in all; downed members who die later add their share. Victories abroad credit every colony, each scaled by its own colonists. A faction base counts when the game destroys it. A site counts when all its enemies are defeated, if at least one was killed, downed or captured. One surgery earns one outcome. A prosthetic installed over a healthy prisoner part counts as an organ harvest if that part drops an organ, otherwise as an amputation; a failed install counts nothing. Prisoner deaths do not also earn ordinary hostile-death gains. Human gear is captured before downing or direct death; stripping afterward cannot rewrite it.
 
 With **Ideology**, choose **reputation boost** as a ritual's normal bonus reward. Positive outcomes then add Reputation; other rituals earn nothing automatically. Adjust the amount under **Reputation > Ritual reward**.
 

@@ -11,7 +11,7 @@ Read the [illustrated guide](Deterrence-Guide.html), [editable guide](Deterrence
 | Meter | Contribution |
 | --- | --- |
 | Warnings | Hostile bodies, including burials, maintain combat-power value; each removed body fades separately. Kept locally harvested prisoner organs maintain current market value x 0.75 by default, with no extra stock-loss tail. Turrets and traps maintain market value x 1 while they stand. |
-| Reputation | Hostile deaths, prisoner surgeries and executions, and an optional positive Ideology ritual reward add one-time gains to one shared fading balance. Each positive gain renews its fade. |
+| Reputation | Hostile deaths, prisoner surgeries and executions, destroyed faction bases and cleared sites, and an optional positive Ideology ritual reward add one-time gains to one shared fading balance. Each positive gain renews its fade. |
 | Hazards | Pollution, toxic hazards, hostile hives, and outdoor extremes accumulate separately with diminishing returns, then fade. Repeated fallout resumes its surviving typed balance. |
 
 The pie chart shows each meter’s share of the current map’s total deterrence. Hover a slice or its legend entry to see the amount. Expand meters into contributors. Click a physical row to select it on the map without closing the window; buried bodies select their grave. Bodies are listed from least to most deterrence. Reputation shows the latest 40 acts plus Earlier reputation; attribution never adds another contribution.
@@ -22,7 +22,7 @@ Tabs follow the Formula help in this order: **Formula, Warnings, Reputation, Haz
 
 A qualifying animal death adds **3 reputation per combat power** by default. Its body contributes **1 deterrence per combat power** while kept or buried. Royalty's psychic droner and toxic spewer each start at **1,000 per day** while their regional condition affects the colony. Each device type has its own hazard balance.
 
-With Ideology, choose **reputation boost** as a ritual's normal bonus. Positive outcomes award the configurable default 5,000 to Reputation. Other rituals do not award it automatically.
+With Ideology, choose **reputation boost** as a ritual's normal bonus. Positive outcomes award the configurable default 20,000 to Reputation. Other rituals do not award it automatically.
 
 Illness, solar flares, eclipses, psychic drones, volcanic winter, poor soil, and swamp terrain earn nothing. Extreme heat and cold each start at 1,000 deterrence per day for every 10 °C beyond their respective outdoor thresholds. Named heat waves and cold snaps grant no separate benefit.
 
@@ -44,7 +44,7 @@ Open meters from the shield beside **World**, or use **Open meters** at the bott
 
 **Hazard growth** uses one curve with two timing options. **By total exposure** reaches a given slowdown at a fixed raw exposure; stronger hazards reach it sooner. **By daily rate** gives stronger hazards more time at their starting pace. Its reference is 2,000 points/day. With a 10-day slowdown setting and logarithmic growth, a 1,000/day hazard reaches half speed in 7.1 days and a 4,000/day hazard in 14.1 days. **Growth shape** ranges from 0 (linear) through 0.5 (square root) to 1 (logarithmic).
 
-**Fading** uses the same smooth cubic for every new fade. **Starting balance** sets duration from ending points. **Hazard history** uses the integral of an ongoing hazard's active balance in point-days. A new active episode starts a fresh area at its surviving balance. Instant Reputation gains and removed bodies use the balance calibration. At the reference value a fade takes 10 days by default. At exponent 0 every fade takes the reference duration; at 0.5, four times the balance or area gives twice the duration.
+**Fading** uses the same smooth cubic for every new fade. **Starting balance** sets duration from ending points. **Hazard history** uses the integral of an ongoing hazard's active balance in point-days. A new active episode starts a fresh area at its surviving balance. Instant Reputation gains and removed bodies use the balance calibration. At the reference value a fade takes 14 days by default. At exponent 0 every fade takes the reference duration; at 0.5, four times the balance or area gives twice the duration.
 
 H is hazard buildup in points. The line beneath daily gain shows the long-run trend for a steady hazard. At p = 0, H = Rt. Between 0 and 1, H grows like (t/T)^(1 − p). At p = 1, it grows like ln(t/T). The graph gives the exact point totals. During growth, t counts active days and T sets the slowdown time. During fading, H₀ is the starting balance, t counts days since fading began, and T is the time to zero. The fraction elapsed is x = t/T. Each mode uses D for its own reference duration.
 
