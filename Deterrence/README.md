@@ -28,9 +28,9 @@ Illness, solar flares, eclipses, psychic drones, volcanic winter, poor soil, and
 
 ## Corpse storage
 
-For burial and corpse hauling, open the destination’s **Storage → Corpses → Humanlike corpses**. The four expandable filters are **Counts toward deterrence**, **Allowed status at death**, **Allowed faction status**, and **Allowed factions**. Each starts on **Any**. Use **None** to exclude every humanlike corpse from ordinary storage. Selecting more than one entry allows any of those entries within the branch. A corpse must pass each branch and the vanilla storage rules.
+For burial and corpse hauling, open the destination’s **Storage → Corpses → Humanlike corpses**. The three expandable filters are **Counts toward deterrence**, **Allowed status at death**, and **Allowed factions**. Each starts on **Any**. Use **None** to exclude every humanlike corpse from ordinary storage. Selecting more than one entry allows any of those entries within the branch. A corpse must pass each branch and the vanilla storage rules.
 
-Individual status is saved at death. A raider can be Hostile and a prisoner from the same faction Neutral. Corpses from older saves get a one-time estimate from their faction. Diplomatic status uses the current relationship with the player. Choose **Allowed factions → Factionless** and leave faction status on **Any** to accept factionless corpses. Assigning a grave or sarcophagus to a specific pawn reserves it for that pawn and overrides these filters. Storage copy/paste and linked storage use the same rules as their destination.
+Individual status is saved at death. A raider can be Hostile and a prisoner from the same faction Neutral. Corpses from older saves get a one-time estimate from their faction. Choose **Allowed factions → Factionless** to accept factionless corpses. Assigning a grave or sarcophagus to a specific pawn reserves it for that pawn and overrides these filters. Storage copy/paste and linked storage use the same rules as their destination.
 
 ## Faction overrides
 

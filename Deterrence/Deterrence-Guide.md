@@ -16,11 +16,11 @@ Open **Formula** to toggle deterrence, the biome factor and the island factor in
 | Formula > Island factor | A 0–1 multiplier for water-enclosed landmasses within the tile limit. The limit defaults to 180 world tiles and accepts 1–350. By default, the colony must be the island's sole settlement. The multiplier defaults to 0.2. At 0 the wealth contribution is zero and the game's other threat factors still apply. |
 | Options > Apply to quests | On by default. Quests and quest sites take their threat points, and the rewards that scale with them, from the combined threat wealth of your colonies. Turn it off to size quests from the game's own threat wealth. |
 | Options > Threat ratio (r) | r = Threat / Base, computed for the faction that is coming: its profile, and its own dead when Warnings > Weight of own dead is above 1. Wanderers have no faction and use the colony's r. r is 1 without deterrence. |
-| Options > Deter outsider arrivals | Off by default. Storyteller arrivals on colony maps happen at vanilla rate × (1 − s (1 − r)^p). Quest arrivals, drop pods and orbital traders keep their usual rate. |
+| Options > Deter outsider arrivals | On by default. Storyteller arrivals on colony maps happen at vanilla rate × (1 − s (1 − r)^p). Quest arrivals, drop pods and orbital traders keep their usual rate. |
 | Options > Max reduction (s) > Raids | 50% by default. The most human enemy raids can drop, reached at r = 0. Uses r for the raiding faction. |
 | Options > Max reduction (s) > Traders and visitors | 50% by default. The same for trader caravans, visitor groups, travelers and wanderers. Allied factions always come. Each uses r for its faction. |
 | Options > Shape (p) | 2 by default. Shared by arrivals and retreat. At 1 the effect grows steadily as r falls; above 1, light deterrence does little and most of the effect comes near r = 0. |
-| Options > Raiders retreat sooner | Off by default. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p). The vanilla threshold is 40–70%, depending on the faction. Raids that never flee, such as mechanoids and insects, are unaffected. |
+| Options > Raiders retreat sooner | On by default. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p). The vanilla threshold is 40–70%, depending on the faction. Raids that never flee, such as mechanoids and insects, are unaffected. |
 | Options > Raiders retreat sooner > Max reduction (s) | 50% by default. The most the retreat threshold can drop, reached at r = 0. |
 | Warnings > Weight of own dead | 1 by default. When a faction raids, visits or decides whether to retreat, bodies of its own members count this many times before the remains curve. Global only. |
 | Options > Smoothed surface wealth | Multiplier for smoothed floors/walls in **Game threat wealth**, before the formula. **The default of 0 excludes their contribution. Set 1 for vanilla weighting.** |
@@ -35,10 +35,9 @@ Open the storage tab of a grave, sarcophagus or stockpile and expand **Corpses >
 | --- | --- |
 | Counts toward deterrence | Counts or Does not count, matching the Warnings meter: hostile bodies and prisoners who died in the colony count. |
 | Allowed status at death | Hostile, Neutral or Friendly according to the pawn's individual role. Older corpses use a saved estimate from their faction. |
-| Allowed faction status | The faction's current diplomatic status. A peace treaty can change which bodies qualify. |
 | Allowed factions | Named factions in this game, including the player faction, and Factionless. |
 
-Choose any combination inside a branch. All four branches and the vanilla filters must allow the body. Use **None** to reject every humanlike corpse at an ordinary destination. An explicit grave assignment reserves the grave for its assigned pawn even with **None** selected. Copy and paste storage settings to apply the same rules elsewhere.
+Choose any combination inside a branch. All three branches and the vanilla filters must allow the body. Use **None** to reject every humanlike corpse at an ordinary destination. An explicit grave assignment reserves the grave for its assigned pawn even with **None** selected. Copy and paste storage settings to apply the same rules elsewhere.
 
 ## Three meters
 
@@ -64,7 +63,7 @@ Ordinary hunted animals do not qualify. Existing settings are preserved: to lowe
 
 New natural organs harvested locally from prisoners are marked and count while kept: **market value x 0.75** by default. Adjust this from 0 to 5 under **Kept prisoner organs**. Bought or old unmarked organs do not qualify. Selling, using, destroying, or removing stock ends this portion on refresh. The harvest's separate Reputation gain keeps fading.
 
-Your turrets, including mortars, and traps count while they stand: **market value x 1** by default. Adjust this from 0 to 5 under **Turrets and traps**. The game counts buildings at half value in threat wealth, so 0.5 cancels their own contribution and 1 deters more than they add. Walls, sandbags and embrasures do not count. Destroying or removing a defense ends its portion on refresh.
+Your turrets, including mortars, and traps count while they stand: **market value x 1** by default. Turrets that need power count only while powered. Adjust this from 0 to 5 under **Turrets and traps**. The game counts buildings at half value in threat wealth, so 0.5 cancels their own contribution and 1 deters more than they add. Walls, sandbags and embrasures do not count. Destroying or removing a defense ends its portion on refresh.
 
 ## Reputation: one shared memory
 
@@ -108,7 +107,7 @@ Settings follow **Formula, Warnings, Reputation, Hazards, Options, Curves, Summa
 
 **Curves** puts the live plot beside scrollable growth and fade controls on wide windows. On narrow windows the plot sits above them. The preview offers Hazards, Reputation, and Combined views. You can set when a hive appears and when the cluster is cleared. The preview uses midpoint reproduction times at standard speed, with slower growth as hives crowd together. **By total exposure** slows hazards as raw exposure accumulates. **By daily rate** gives stronger hazards a longer slowdown time, calibrated at 2,000 points/day. Both use one shape slider: 0 for linear growth, 0.5 for square root, and 1 for logarithmic growth.
 
-Default fading is a smooth cubic curve. **10,000 deterrence lasts 10 days**, scaled by the square root of the ending amount: four times as much lasts twice as long. The duration exponent adjusts this scaling. Switch to **Hazard history** to use an ongoing hazard’s area in point-days. The reference area defaults to 20,000 point-days. Reputation and removed bodies use starting balance. A fade in progress keeps its saved shape and duration.
+Default fading is a smooth cubic curve. **10,000 deterrence lasts 14 days**, scaled by the square root of the ending amount: four times as much lasts twice as long. The duration exponent adjusts this scaling. Switch to **Hazard history** to use an ongoing hazard’s area in point-days. The reference area defaults to 20,000 point-days. Reputation and removed bodies use starting balance. A fade in progress keeps its saved shape and duration.
 
 H is hazard buildup in points. The line beneath daily gain shows the long-run trend for a steady hazard. At p = 0, H = Rt. Between 0 and 1, H grows like (t/T)^(1 − p). At p = 1, it grows like ln(t/T). The graph gives the exact point totals. During growth, t counts active days and T sets the slowdown time. During fading, H₀ is the starting balance, t counts days since fading began, and T is the time to zero. The fraction elapsed is x = t/T. Each mode uses D for its own reference duration.
 

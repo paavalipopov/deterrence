@@ -18,7 +18,7 @@ Open the shield beside **World** to see how much each meter contributes and whic
 
 ![The in-game meters show 7,430 deterrence from remains, reputation, and hazards.](Workshop/Meters.png)
 
-Graves, sarcophagi, and stockpiles also gain four filters under **Storage → Corpses → Humanlike corpses**. Choose which corpses to accept by whether they count toward deterrence, status at death, current faction relations, or individual faction. All four start on **Any**.
+Graves, sarcophagi, and stockpiles also gain three filters under **Storage → Corpses → Humanlike corpses**. Choose which corpses to accept by whether they count toward deterrence, status at death, or individual faction. All three start on **Any**.
 
 ## Install 0.14.0
 
