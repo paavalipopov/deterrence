@@ -31,6 +31,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     .\Tools\Test-CorpseStorageGame.ps1 -TestGame C:\RimTest\runs\game -Profile C:\RimTest\runs\profile-<name> -AdaptiveStorageMod C:\RimTest\game\Mods\3033901359
     ```
 - On the main PC the same scripts use the Steam install and the Workshop copy of Harmony.
+- Workshop upload: `Tools\Stage-Release.ps1` swaps the development link for a clean copy. After uploading in game, `-Restore` saves `About\PublishedFileId.txt` to the checkout and links it again.
 
 ## Automatic build
 
