@@ -15,12 +15,12 @@ namespace Deterrence
         public bool Reputation = true;
         // Quests and quest sites read world threat wealth; this decides whether the formula applies there.
         public bool AdjustQuests = true;
-        // Arrival frequency and raider retreat. Both are global and off until enabled.
-        public bool ArrivalFrequency;
+        // Arrival frequency and raider retreat. Both are global and on by default.
+        public bool ArrivalFrequency = true;
         public float RaidSkipStrength = 0.5f;
         public float VisitorSkipStrength = 0.5f;
         public float SkipExponent = 2;
-        public bool RaiderRetreat;
+        public bool RaiderRetreat = true;
         public float RetreatStrength = 0.5f;
         public float OwnDeadWeight = 1;
         public float RecoveryExponent = 0.5f;
@@ -236,11 +236,11 @@ namespace Deterrence
             Scribe_Values.Look(ref Conditions, "conditions", true);
             Scribe_Values.Look(ref Reputation, "reputation", true);
             Scribe_Values.Look(ref AdjustQuests, "adjustQuests", true);
-            Scribe_Values.Look(ref ArrivalFrequency, "arrivalFrequency");
+            Scribe_Values.Look(ref ArrivalFrequency, "arrivalFrequency", true);
             Scribe_Values.Look(ref RaidSkipStrength, "raidSkipStrength", 0.5f);
             Scribe_Values.Look(ref VisitorSkipStrength, "visitorSkipStrength", 0.5f);
             Scribe_Values.Look(ref SkipExponent, "skipExponent", 2);
-            Scribe_Values.Look(ref RaiderRetreat, "raiderRetreat");
+            Scribe_Values.Look(ref RaiderRetreat, "raiderRetreat", true);
             Scribe_Values.Look(ref RetreatStrength, "retreatStrength", 0.5f);
             Scribe_Values.Look(ref OwnDeadWeight, "ownDeadWeight", 1);
             Scribe_Values.Look(ref FadeByHistory, "fadeByHistory");

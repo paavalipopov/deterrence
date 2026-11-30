@@ -49,11 +49,11 @@ namespace Deterrence
                     snapshot.FactionOverridesEnabled = ReadOptional(global, "FactionOverridesEnabled", 0) != 0;
                     snapshot.ShowAdvancedColonyScaling = ReadOptional(global, "ShowAdvancedColonyScaling", 0) != 0;
                     snapshot.AdjustQuests = ReadOptional(global, "AdjustQuests", 1) != 0;
-                    snapshot.ArrivalFrequency = ReadOptional(global, "ArrivalFrequency", 0) != 0;
+                    snapshot.ArrivalFrequency = ReadOptional(global, "ArrivalFrequency", snapshot.ArrivalFrequency ? 1 : 0) != 0;
                     snapshot.RaidSkipStrength = ReadOptional(global, "RaidSkipStrength", snapshot.RaidSkipStrength);
                     snapshot.VisitorSkipStrength = ReadOptional(global, "VisitorSkipStrength", snapshot.VisitorSkipStrength);
                     snapshot.SkipExponent = ReadOptional(global, "SkipExponent", snapshot.SkipExponent);
-                    snapshot.RaiderRetreat = ReadOptional(global, "RaiderRetreat", 0) != 0;
+                    snapshot.RaiderRetreat = ReadOptional(global, "RaiderRetreat", snapshot.RaiderRetreat ? 1 : 0) != 0;
                     snapshot.RetreatStrength = ReadOptional(global, "RetreatStrength", snapshot.RetreatStrength);
                     snapshot.OwnDeadWeight = ReadOptional(global, "OwnDeadWeight", snapshot.OwnDeadWeight);
                     snapshot.CorpsePerCombatPower = ReadOptional(global, "CorpsePerCombatPower", snapshot.CorpsePerCombatPower);
