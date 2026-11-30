@@ -21,8 +21,7 @@
 - Maddened or scaria animals count only when they are wild.
 - Fading lasts longer by default: 10,000 deterrence now fades in 14 days instead of 10, so a mid-size raid's reputation lasts about 7 days.
 - Removed the **Allowed faction status** corpse storage filter. Status at death and individual factions cover the same choices.
-- Added a **Counts toward deterrence** branch at the top of the humanlike corpse storage filters. It matches the Warnings meter, so prisoners who died in the colony and bodies recorded before a status fix can still go to the same graves.
-- Status at death now records raiders from staged raids, and any other hostile-faction pawn on a colony map, as Hostile. A prisoner downed during a breakout stays Hostile if they die before recovering.
+- Added a **Counts toward deterrence** branch at the top of the humanlike corpse storage filters. It matches the Warnings meter, so prisoners who died in the colony, and raiders whose status at death is Neutral, can still go to the same graves.
 - One-time acts are now multiples of the reference balance: organ harvest 0.1, failed surgery 0.033, amputation 0.05, execution 0.2 and the ritual reward 2 (20,000 at default settings, up from 5,000). The others keep their old amounts at the default balance. Saved amounts are converted, and each source's tooltip shows its current amount.
 - Added **Turrets and traps** under Warnings: your turrets, including mortars, and traps count their market value x 1 while they stand; turrets that need power count only while powered. 0.5 cancels the threat wealth they add.
 - A prosthetic installed over a healthy prisoner part now earns reputation, as the game already treats it as a harvest: an organ harvest if the part drops an organ, otherwise an amputation.
