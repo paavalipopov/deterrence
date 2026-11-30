@@ -1,6 +1,6 @@
 # Deterrence
 
-RimWorld 1.6 mod that lowers the wealth the storyteller uses to size threats. Three meters count toward deterrence: Remains, Reputation and Hazards. Harmony is the only dependency.
+RimWorld 1.6 mod that lowers the wealth the storyteller uses to size threats. Three meters count toward deterrence: Warnings (bodies, kept organs, turrets and traps), Reputation and Hazards. Harmony is the only dependency.
 
 ## Layout
 
@@ -47,9 +47,9 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     - The Misc tab is renamed Options and holds colony size scaling, faction overrides, smoothed surfaces, quests, arrivals and raiders.
     - Built-in Smart preset: waster pirates ignore pollution and toxic hazards, insects ignore remains and reputation, mechanoids ignore hazards.
     - Faction profiles also size infestations (Insect) and mech clusters and crashed ship parts (Mechanoid).
-    - Remains pass the total of kept bodies through the hazard growth curve. A removed body fades its marginal contribution.
-    - Turrets and traps count under Remains: market value x 1 while they stand, ending when removed, like organ stock.
-    - Options define r = Threat / Base per arriving faction (profile plus Remains > Weight of own dead). Wanderers use the colony's r.
+    - Kept bodies pass their total through the hazard growth curve. A removed body fades its marginal contribution.
+    - Turrets and traps count under Warnings: market value x 1 while they stand, ending when removed, like organ stock.
+    - Options define r = Threat / Base per arriving faction (profile plus Warnings > Weight of own dead). Wanderers use the colony's r.
     - Deter outsider arrivals: rate = vanilla x (1 - s (1 - r)^p), with s for raids and s for traders and visitors, and a shared p.
     - Raiders retreat sooner: retreat threshold = vanilla threshold x (1 - s (1 - r)^p), where the vanilla threshold is 40-70%.
     - Test-bed support in `Build.ps1` and `Tools`.
@@ -62,7 +62,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     - Harvest a prisoner organ, save and reload, and send it out and back with a caravan. It should keep counting.
     - The surface discount should match the value before the precomputed floor table.
 - Open work:
-    - Calibrate Remains and Hazards defaults on their shared growth curve.
+    - Calibrate Warnings and Hazards defaults on their shared growth curve.
     - Decide whether small threats (single maddened animals) should use unadjusted points.
     - When merging into `main`, trim this section.
 - The full design and its open questions are in `claude/next-version-plan.md`, in the Deterrence project on claude.ai.

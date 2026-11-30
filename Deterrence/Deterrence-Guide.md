@@ -15,14 +15,14 @@ Open **Formula** to toggle deterrence, the biome factor and the island factor in
 | Formula > Biome strength | The factor is w ^ strength. Here w is the biome's settlement selection weight, limited to 0 through 1. Strength ranges from 0 to 3. At 0 the factor is 1. The default 0.5 takes the square root. At 1 it equals the weight. At 3 a weight of 0.5 gives a factor of 0.125. |
 | Formula > Island factor | A 0–1 multiplier for water-enclosed landmasses within the tile limit. The limit defaults to 180 world tiles and accepts 1–350. By default, the colony must be the island's sole settlement. The multiplier defaults to 0.2. At 0 the wealth contribution is zero and the game's other threat factors still apply. |
 | Options > Apply to quests | On by default. Quests and quest sites take their threat points, and the rewards that scale with them, from the combined threat wealth of your colonies. Turn it off to size quests from the game's own threat wealth. |
-| Options > Threat ratio (r) | r = Threat / Base, computed for the faction that is coming: its profile, and its own dead when Remains > Weight of own dead is above 1. Wanderers have no faction and use the colony's r. r is 1 without deterrence. |
+| Options > Threat ratio (r) | r = Threat / Base, computed for the faction that is coming: its profile, and its own dead when Warnings > Weight of own dead is above 1. Wanderers have no faction and use the colony's r. r is 1 without deterrence. |
 | Options > Deter outsider arrivals | Off by default. Storyteller arrivals on colony maps happen at vanilla rate × (1 − s (1 − r)^p). Quest arrivals, drop pods and orbital traders keep their usual rate. |
 | Options > Max reduction (s) > Raids | 50% by default. The most human enemy raids can drop, reached at r = 0. Uses r for the raiding faction. |
 | Options > Max reduction (s) > Traders and visitors | 50% by default. The same for trader caravans, visitor groups, travelers and wanderers. Allied factions always come. Each uses r for its faction. |
 | Options > Shape (p) | 2 by default. Shared by arrivals and retreat. At 1 the effect grows steadily as r falls; above 1, light deterrence does little and most of the effect comes near r = 0. |
 | Options > Raiders retreat sooner | Off by default. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p). The vanilla threshold is 40–70%, depending on the faction. Raids that never flee, such as mechanoids and insects, are unaffected. |
 | Options > Raiders retreat sooner > Max reduction (s) | 50% by default. The most the retreat threshold can drop, reached at r = 0. |
-| Remains > Weight of own dead | 1 by default. When a faction raids, visits or decides whether to retreat, bodies of its own members count this many times before the remains curve. Global only. |
+| Warnings > Weight of own dead | 1 by default. When a faction raids, visits or decides whether to retreat, bodies of its own members count this many times before the remains curve. Global only. |
 | Options > Smoothed surface wealth | Multiplier for smoothed floors/walls in **Game threat wealth**, before the formula. **The default of 0 excludes their contribution. Set 1 for vanilla weighting.** |
 
 The terrain factors apply directly. Mainland coasts and land that reaches a partial world's edge use island factor 1. The surface discount respects vanilla's half-value weighting of building wealth and refreshes hourly or when you press **Apply & save**.
@@ -33,7 +33,7 @@ Open the storage tab of a grave, sarcophagus or stockpile and expand **Corpses >
 
 | Branch | What you select |
 | --- | --- |
-| Counts toward deterrence | Counts or Does not count, matching the Remains meter: hostile bodies and prisoners who died in the colony count. |
+| Counts toward deterrence | Counts or Does not count, matching the Warnings meter: hostile bodies and prisoners who died in the colony count. |
 | Allowed status at death | Hostile, Neutral or Friendly according to the pawn's individual role. Older corpses use a saved estimate from their faction. |
 | Allowed faction status | The faction's current diplomatic status. A peace treaty can change which bodies qualify. |
 | Allowed factions | Named factions in this game, including the player faction, and Factionless. |
@@ -44,13 +44,13 @@ Choose any combination inside a branch. All four branches and the vanilla filter
 
 | Meter | How it works | When the source ends |
 | --- | --- | --- |
-| **Remains** | Bodies maintain a fixed amount, and the colony's total passes through the hazard growth curve, so large graveyards count less per body. Kept prisoner organs maintain a fraction of their current market value, and turrets and traps their full market value. | Each removed body fades its marginal contribution separately. Organ-stock value ends on removal, without another tail. |
+| **Warnings** | Bodies maintain a fixed amount, and the colony's total passes through the hazard growth curve, so large graveyards count less per body. Kept prisoner organs maintain a fraction of their current market value, and turrets and traps their full market value. | Each removed body fades its marginal contribution separately. Organ-stock value ends on removal, without another tail. |
 | **Reputation** | A qualifying death, prisoner surgery or execution, or ritual adds a one-time gain to one shared balance. | Fading starts immediately. Every positive gain adds to what remains and restarts the shared fade. |
 | **Hazards** | Pollution, toxic conditions, hostile hives, and outdoor extremes accumulate with diminishing returns. | Each source type fades separately after its exposure ends. |
 
-Open meters from the shield badge beside **World**, or use **Open meters** at the bottom of Formula. The pie chart shows how much Remains, Reputation, and Hazards each contribute to the current map. Hover a slice or legend entry for its amount and percentage. Expand a meter to see its sources. Body rows identify burials and are listed from least to most deterrence. Click a body, organ, or defense row to select it on the map, or the grave or container holding it; the window stays open. Hover Remains to compare kept bodies' value before and after the remains curve. Hover a hazard to compare its raw exposure and daily rate with what counts after the slowdown.
+Open meters from the shield badge beside **World**, or use **Open meters** at the bottom of Formula. The pie chart shows how much Warnings, Reputation, and Hazards each contribute to the current map. Hover a slice or legend entry for its amount and percentage. Expand a meter to see its sources. Body rows identify burials and are listed from least to most deterrence. Click a body, organ, or defense row to select it on the map, or the grave or container holding it; the window stays open. Hover Warnings to compare kept bodies' value before and after the remains curve. Hover a hazard to compare its raw exposure and daily rate with what counts after the slowdown.
 
-## Remains: bodies and organs
+## Warnings: bodies, organs and defenses
 
 Bodies use the pawn kind's fixed **combat power**, not individual skills, health, gear, or corpse condition. Proper burials keep the same contribution. Exhuming and reburying the same body does not add another entry.
 
@@ -60,7 +60,7 @@ Bodies use the pawn kind's fixed **combat power**, not individual skills, health
 | Hostile mechanoid | 5 |
 | Hostile / manhunter animal | 1 |
 
-Ordinary hunted animals do not qualify. Existing settings are preserved: to lower an older animal weight, use **Remains > Animal remains > Low (1) > Apply & save**. Amounts also accept typing, sliders, and minus/plus buttons. The body switch is independent of Reputation.
+Ordinary hunted animals do not qualify. Existing settings are preserved: to lower an older animal weight, use **Warnings > Animal remains > Low (1) > Apply & save**. Amounts also accept typing, sliders, and minus/plus buttons. The body switch is independent of Reputation.
 
 New natural organs harvested locally from prisoners are marked and count while kept: **market value x 0.75** by default. Adjust this from 0 to 5 under **Kept prisoner organs**. Bought or old unmarked organs do not qualify. Selling, using, destroying, or removing stock ends this portion on refresh. The harvest's separate Reputation gain keeps fading.
 
@@ -104,7 +104,7 @@ Illness, solar flares, eclipses, psychic drones, volcanic winter, poor soil, and
 
 ## Tune the curves
 
-Settings follow **Formula, Remains, Reputation, Hazards, Options, Curves, Summary, Presets**. **Options** starts with **Colony size scaling**, **Faction overrides**, and **Apply to quests**. The bottom of Formula has **Open meters**. Colony size scaling reveals sample colonist inputs and additional Summary columns. This display preference applies to Global and every faction. Saved gameplay scaling applies while its controls are hidden.
+Settings follow **Formula, Warnings, Reputation, Hazards, Options, Curves, Summary, Presets**. **Options** starts with **Colony size scaling**, **Faction overrides**, and **Apply to quests**. The bottom of Formula has **Open meters**. Colony size scaling reveals sample colonist inputs and additional Summary columns. This display preference applies to Global and every faction. Saved gameplay scaling applies while its controls are hidden.
 
 **Curves** puts the live plot beside scrollable growth and fade controls on wide windows. On narrow windows the plot sits above them. The preview offers Hazards, Reputation, and Combined views. You can set when a hive appears and when the cluster is cleared. The preview uses midpoint reproduction times at standard speed, with slower growth as hives crowd together. **By total exposure** slows hazards as raw exposure accumulates. **By daily rate** gives stronger hazards a longer slowdown time, calibrated at 2,000 points/day. Both use one shape slider: 0 for linear growth, 0.5 for square root, and 1 for logarithmic growth.
 

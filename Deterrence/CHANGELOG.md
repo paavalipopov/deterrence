@@ -2,6 +2,7 @@
 
 ## 0.14.0
 
+- The Remains meter and settings tab are now **Warnings**, since they also hold kept organs and defenses.
 - Misc is now **Options**, placed after Hazards. It also holds **Colony size scaling** and **Faction overrides**, moved from Formula, and the new quest, arrival and raider settings.
 - The built-in Defaults preset is now **Flat**.
 - The mod list and settings show the shield icon from the bottom bar.
@@ -15,13 +16,13 @@
 - Added **Raid wiped out** under Reputation: when no member of a hostile group escapes, Reputation gains 0.5 x what their deaths earned, 1.5 times in all.
 - Traders, visitors and travelers from allied factions are never turned away.
 - Added **Raiders retreat sooner**. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p); the vanilla threshold is 40–70%, depending on the faction. Off by default.
-- Added **Weight of own dead** on the Remains tab: a faction counts the remains of its own members this many times when it raids, visits or decides whether to retreat.
+- Added **Weight of own dead** on the Warnings tab: a faction counts the remains of its own members this many times when it raids, visits or decides whether to retreat.
 - Bodies recorded before the mod was enabled now count by their status at death. Older bodies infer that status from faction relations when first seen.
 - Maddened or scaria animals count only when they are wild.
-- Added a **Counts toward deterrence** branch at the top of the humanlike corpse storage filters. It matches the Remains meter, so prisoners who died in the colony and bodies recorded before a status fix can still go to the same graves.
+- Added a **Counts toward deterrence** branch at the top of the humanlike corpse storage filters. It matches the Warnings meter, so prisoners who died in the colony and bodies recorded before a status fix can still go to the same graves.
 - Status at death now records raiders from staged raids, and any other hostile-faction pawn on a colony map, as Hostile. A prisoner downed during a breakout stays Hostile if they die before recovering.
 - One-time acts are now multiples of the reference balance: organ harvest 0.1, failed surgery 0.033, amputation 0.05, execution 0.2 and the ritual reward 2 (20,000 at default settings, up from 5,000). The others keep their old amounts at the default balance. Saved amounts are converted, and each source's tooltip shows its current amount.
-- Added **Turrets and traps** under Remains: your turrets, including mortars, and traps count their market value x 1 while they stand. 0.5 cancels the threat wealth they add.
+- Added **Turrets and traps** under Warnings: your turrets, including mortars, and traps count their market value x 1 while they stand. 0.5 cancels the threat wealth they add.
 - A prosthetic installed over a healthy prisoner part now earns reputation, as the game already treats it as a harvest: an organ harvest if the part drops an organ, otherwise an amputation.
 - The hourly refresh no longer scans every item for prisoner organs or every thing for hives. The smoothed-surface scan uses floor values computed once.
 - Each patch class is applied separately, so one missing game method no longer disables the rest.

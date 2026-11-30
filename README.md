@@ -10,7 +10,7 @@ Deterrence changes how RimWorld sizes outside threats. A wealthy colony surround
 
 | Meter | What contributes |
 | --- | --- |
-| Remains | Hostile bodies, including those buried in graves, and organs harvested locally from prisoners. |
+| Warnings | Hostile bodies, including those buried in graves, organs harvested locally from prisoners, and your turrets and traps. |
 | Reputation | Hostile deaths, prisoner surgeries and executions, and an optional Ideology ritual reward. Reputation fades over time. |
 | Hazards | Pollution, toxic events, hostile hives, and extreme outdoor temperatures. Their effects build during exposure and fade afterward. |
 
