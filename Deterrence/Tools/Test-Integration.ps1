@@ -171,21 +171,14 @@ $missingBody.Advance($missingBody.EndDay + $missingBody.DecayDuration)
 if ($missingBody.Balance -ne 0) { throw 'Removed corpse credit never expired' }
 'PASS disappearance reconciliation: missing corpse fades once to zero; buried corpse remains'
 
-$ritualRule=$freshSettings.Rule('bump:ritual',2,$true)
-if ($ritualRule.BaseAmount -ne 2) { throw 'Ritual reward default missing' }
-$ritualRule.BaseAmount = 5000; $freshSettings.Sanitize()
-if ($ritualRule.BaseAmount -ne 2) { throw 'Old default ritual amount not converted' }
-$ritualRule.BaseAmount = 15000; $freshSettings.Sanitize()
-if ([Math]::Abs($ritualRule.BaseAmount - 1.5) -gt 0.00001) { throw 'Custom ritual amount not converted' }
-$ritualRule.BaseAmount = 2
+$ritualRule=$freshSettings.Rule('bump:ritual',20000,$true)
+if ($ritualRule.BaseAmount -ne 20000) { throw 'Ritual reward default missing' }
 if ($freshSettings.Rule('bump:raidWiped',0.5,$true).BaseAmount -ne 0.5) { throw 'Raid wiped-out default missing' }
-$organAct=$freshSettings.Rule('bump:organ',0.1,$true)
-if ([Math]::Abs($organAct.BaseAmount - 0.1) -gt 0.00001) { throw 'Organ harvest default is not a reference multiple' }
-$organAct.BaseAmount = 1000; $freshSettings.Sanitize()
-if ([Math]::Abs($organAct.BaseAmount - 0.1) -gt 0.00001) { throw 'Old default organ harvest not converted' }
-$organAct.BaseAmount = 1500; $freshSettings.Sanitize()
-if ([Math]::Abs($organAct.BaseAmount - 0.15) -gt 0.00001) { throw 'Custom organ harvest not converted' }
-$organAct.BaseAmount = 0.1
+$organAct=$freshSettings.Rule('bump:organ',1000,$true)
+if ($organAct.BaseAmount -ne 1000) { throw 'Organ harvest default missing' }
+$organAct.BaseAmount = 5; $freshSettings.Sanitize()
+if ($organAct.BaseAmount -ne 5) { throw 'Small organ harvest amount changed' }
+$organAct.BaseAmount = 1000
 $workerType=$modAssembly.GetType('Deterrence.RitualReputation')
 if ($workerType.BaseType.FullName -ne 'RimWorld.RitualAttachableOutcomeEffectWorker') { throw 'Wrong ritual extension point' }
 [xml]$ritualXml=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Defs\Rituals\ReputationReward.xml') -Raw

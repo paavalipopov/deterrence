@@ -71,14 +71,12 @@ namespace Deterrence
                 if (source.Rule.Key == selected) Widgets.DrawHighlightSelected(row);
                 else if (Mouse.IsOver(row)) Widgets.DrawHighlight(row);
                 string state=SourceState(source,settings);
-                bool referenceAct=RuleGrouping.IsReferenceAct(source.Rule.Key);
-                string amount=source.Rule.BaseAmount.ToString(referenceAct ? "0.###" : "0.##") + (source.Rule.Key=="organs:local" || source.Rule.Key=="defenses:local" ? "x value"
-                    : IsPerPower(source.Rule.Key) ? " per power" : referenceAct ? "x reference"
+                string amount=source.Rule.BaseAmount.ToString("0.##") + (source.Rule.Key=="organs:local" || source.Rule.Key=="defenses:local" ? "x value"
+                    : IsPerPower(source.Rule.Key) ? " per power"
                     : source.Rule.Key=="bump:raidWiped" ? "x raid deaths"
                     : RuleGrouping.IsBump(source.Rule.Key) ? " per act" : "/day");
                 Widgets.Label(row.ContractedBy(4),source.Name.Truncate(row.width-8)+"\n"+(state=="On" ? amount : state));
-                TooltipHandler.TipRegion(row,source.Name+"\n"+source.Unit+(referenceAct ? ": "+F(source.Rule.BaseAmount*settings.RecoveryReference)
-                    +" at the current reference balance, before colony scaling" : "")+"\n"+state);
+                TooltipHandler.TipRegion(row,source.Name+"\n"+source.Unit+"\n"+state);
                 if (Widgets.ButtonInvisible(row)) SelectSource(source.Rule.Key);
             }
             Widgets.EndScrollView();
@@ -108,19 +106,11 @@ namespace Deterrence
             if(rule.Key=="climate:heat") GlobalSlider(listing,"Heat threshold (C)",ref settings.HeatThreshold,Math.Max(-100,settings.ColdThreshold),150,1);
             if(rule.Key=="climate:cold") GlobalSlider(listing,"Cold threshold (C)",ref settings.ColdThreshold,-150,Math.Min(100,settings.HeatThreshold),1);
             DrawSourceEquation(listing, rule.Key, settings);
-            bool referenceAct=RuleGrouping.IsReferenceAct(rule.Key);
             if(rule.Key=="bump:raidWiped")
             {
                 HelpUI.Label(listing,"Multiple of the raid's death gains: "+rule.BaseAmount.ToString("0.##"),
                     "At 0.5, a wiped-out raid earns half again what its members' deaths earned, 1.5 times in all. Colony size is already in the death gains.");
                 AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,5,0.05f,5);
-            }
-            else if(referenceAct)
-            {
-                HelpUI.Label(listing,"Multiple of reference balance: "+rule.BaseAmount.ToString("0.###")+" ("+F(rule.BaseAmount*settings.RecoveryReference)+" now)",
-                    "The reference balance is "+F(settings.RecoveryReference)+" on the Curves tab, so this act gains "+F(rule.BaseAmount*settings.RecoveryReference)
-                    +" before colony scaling. A gain equal to the reference balance fades in the reference duration.");
-                AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,10,0.01f,10);
             }
             else
             {
@@ -308,7 +298,7 @@ namespace Deterrence
         }
 
         private static RuleValues PreviewRule(Source source,DeterrenceSettings settings)
-            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount*settings.ActScale(source.Rule.Key)
+            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount
                     *(source.Rule.Key=="bump:raidWiped" ? 2000 : 1),
                 PopulationExponent=source.Rule.PopulationExponent,ReferencePopulation=source.Rule.ReferencePopulation,
                 Enabled=source.Installed && source.Rule.Enabled && CategoryEnabled(source,settings) };
@@ -353,8 +343,6 @@ namespace Deterrence
             { name = "Gear"; formula = "Gain = (power × weight + gear × share) × colony factor"; }
             else if (RuleGrouping.IsDeathBump(key))
             { name = "Death"; formula = "Gain = combat power × weight × colony factor"; }
-            else if (RuleGrouping.IsReferenceAct(key))
-            { name = "ReferenceAct"; formula = "Gain = multiple × reference balance × colony factor"; }
             else if (key == "bump:raidWiped")
             { name = "RaidWiped"; formula = "Gain = multiple × raid's death gains"; }
             else if (RuleGrouping.IsBump(key))
@@ -406,8 +394,7 @@ namespace Deterrence
                     source.Group=RuleGrouping.IsDeathBump(rule.Key)||kind=="raidWiped"?"Hostile deaths":kind=="ritual"?"Rituals":"Prisoner treatment";
                     source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="raidWiped"?13:kind=="ritual"?30
                         :kind=="organ"?20:kind=="failedSurgery"?21:kind=="amputation"?22:23;
-                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":RuleGrouping.IsReferenceAct(rule.Key)?"Multiple of the reference balance"
-                        :kind=="raidWiped"?"Multiple of the raid's death gains":"Deterrence / qualifying act";
+                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":kind=="raidWiped"?"Multiple of the raid's death gains":"Deterrence / qualifying act";
                     source.Installed=kind!="ritual"||ideology; source.Requirement="Requires Ideology";
                 }
                 else
@@ -433,9 +420,9 @@ namespace Deterrence
             if(key=="remains:animal") return "Hostile/manhunter animals only; ordinary hunted animals do not count. Rot does not reduce this amount.";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "Hostile bodies count while kept, including graves and sarcophagi. Each body's fade is independent. Gear affects death gains on Reputation, not bodies.";
             if(key=="bump:raidWiped") return "When every member of a hostile group on a colony map is killed, downed or captured and none escapes, Reputation gains this multiple of what their deaths earned. Downed members who die later add their share.";
-            if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically. The gain is a multiple of the reference balance on Curves: 2 × 10,000 = 20,000 by default.";
+            if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically.";
             if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Warnings.";
-            if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own amount, not the harvest amount.";
+            if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own fixed amount, not the harvest amount.";
             if(key=="bump:amputation") return "Successful prisoner removal without a harvested organ, including a prosthetic installed over a healthy part. One surgery earns one outcome.";
             if(key=="bump:execution") return "A completed prisoner execution. Prisoners do not also earn ordinary hostile-death gains.";
             if(RuleGrouping.IsDeathBump(key)) return "One gain per qualifying hostile death. Maintained body value is configured separately under Warnings. Prisoner surgeries and executions have separate weights under Prisoner treatment.";

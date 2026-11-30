@@ -448,9 +448,6 @@ internal static class Program
         Check("failed prisoner surgery earns only its own weight", () =>
         {
             Require(SurgeryOutcome.RuleFor(true, false, false) == "bump:failedSurgery", "Failure not counted");
-            Require(RuleGrouping.IsReferenceAct("bump:organ") && RuleGrouping.IsReferenceAct("bump:ritual")
-                && !RuleGrouping.IsReferenceAct("bump:human") && !RuleGrouping.IsReferenceAct("bump:raidWiped"), "Wrong reference acts");
-            Equal(2000, RuleGrouping.OldFixedAmount("bump:execution"));
             Require(SurgeryOutcome.RuleFor(true, true, true) == "bump:failedSurgery", "Failure double-counted");
         });
         Check("successful harvest and non-product amputation are exclusive", () =>

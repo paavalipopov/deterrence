@@ -52,9 +52,6 @@ namespace Deterrence
         public float SlowdownScale = 20000;
         public float RecoveryDays = 14;
         public float RecoveryReference = 10000;
-
-        // One-time acts are multiples of the reference balance.
-        internal float ActScale(string key) => RuleGrouping.IsReferenceAct(key) ? RecoveryReference : 1;
         public float CorpsePerCombatPower = 5;
         public float FalloutPerDay = 4000;
         private const float DefaultTemperatureRate = 1000;
@@ -159,11 +156,11 @@ namespace Deterrence
             Rule("bump:human", 5);
             Rule("bump:mech", 5);
             Rule("bump:animal", 3);
-            Rule("bump:organ", 0.1f);
-            Rule("bump:failedSurgery", 0.0333f);
-            Rule("bump:amputation", 0.05f);
-            Rule("bump:execution", 0.2f);
-            Rule("bump:ritual", 2);
+            Rule("bump:organ", 1000);
+            Rule("bump:failedSurgery", 333);
+            Rule("bump:amputation", 500);
+            Rule("bump:execution", 2000);
+            Rule("bump:ritual", 20000);
             Rule("bump:raidWiped", 0.5f);
             foreach (var key in ruleIndex.Keys.Where(key => !RuleGrouping.IsSupported(key)).ToArray()) ruleIndex.Remove(key);
             Rules.RemoveAll(r => !RuleGrouping.IsSupported(r.Key));
@@ -200,11 +197,11 @@ namespace Deterrence
                 case "bump:human": case "bump:mech": return 5;
                 case "bump:animal": return 3;
                 case "condition:PsychicDroner": case "condition:ToxicSpewer": return 1000;
-                case "bump:organ": return 0.1f;
-                case "bump:failedSurgery": return 0.0333f;
-                case "bump:amputation": return 0.05f;
-                case "bump:execution": return 0.2f;
-                case "bump:ritual": return 2;
+                case "bump:organ": return 1000;
+                case "bump:failedSurgery": return 333;
+                case "bump:amputation": return 500;
+                case "bump:execution": return 2000;
+                case "bump:ritual": return 20000;
                 case "bump:raidWiped": return 0.5f;
                 case "organs:local": return 0.75f;
                 case "defenses:local": return 1;
@@ -342,13 +339,6 @@ namespace Deterrence
             foreach (var rule in Rules)
             {
                 rule.SanitizeValues();
-                if (RuleGrouping.IsReferenceAct(rule.Key))
-                {
-                    // Values above 10 are old fixed amounts: the old default becomes the new one, others are divided.
-                    if (rule.BaseAmount > 10)
-                        rule.BaseAmount = rule.BaseAmount == RuleGrouping.OldFixedAmount(rule.Key) ? LegacyDefault(rule.Key) : rule.BaseAmount / RecoveryReference;
-                    rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 10);
-                }
                 if (rule.Key == "organs:local" || rule.Key == "defenses:local" || rule.Key == "bump:raidWiped")
                 {
                     rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 5);
