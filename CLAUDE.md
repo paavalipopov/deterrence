@@ -31,6 +31,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     .\Tools\Test-CorpseStorageGame.ps1 -TestGame C:\RimTest\runs\game -Profile C:\RimTest\runs\profile-<name> -AdaptiveStorageMod C:\RimTest\game\Mods\3033901359
     ```
 - On the main PC the same scripts use the Steam install and the Workshop copy of Harmony.
+- In-game checks: `Tools\Run-InGameChecks.ps1` runs each check in a fresh game copy and profile under `C:\RimTest\runs`, and compares arrivals and retreat against the same run with the setting off.
 - Workshop upload: `Tools\Stage-Release.ps1` swaps the development link for a clean copy. After uploading in game, `-Restore` saves `About\PublishedFileId.txt` to the checkout and links it again.
 
 ## Automatic build
@@ -56,7 +57,8 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     - Victories abroad: a destroyed faction base or a cleared site with beaten enemies adds Reputation to every colony.
     - Test-bed support in `Build.ps1` and `Tools`.
 - `Assemblies\Deterrence.dll` is current, and the Build workflow passes the unit and integration tests.
-- Not yet verified: the headless storage test and the in-game checks below.
+- `Tools\Run-InGameChecks.ps1` passed all six in-game checks below on 2026-11-30: arrivals skip about half at full deterrence, raiders flee after 3.5 losses instead of 6.2, and victories register through the game's own defeat checks.
+- Not yet verified: the headless storage test.
 - In-game checks:
     - Load the Smart preset, then spawn an infestation and a waster pirate raid in Dev mode. Their points should differ from Global.
     - With Dev mode on and Deter outsider arrivals enabled, the log reports each skipped raid and arrival.
