@@ -18,14 +18,18 @@ namespace Deterrence
                     "Controls accumulation from hazards. Turning it off starts fading current hazard balances on refresh.", true);
                 header.Label("Each hazard type builds its own balance while present, then fades after it ends.");
             }
-            else if (tab == (int)SettingsSection.Remains)
+            else if (tab == (int)SettingsSection.Warnings)
             {
                 HelpUI.Checkbox(header, "Enable bodies", ref settings.Corpses,
                     "Controls deterrence from hostile bodies, including burials. Turning it off starts each body's fade on refresh.", true);
                 var organs = settings.Rule("organs:local",0.75f);
                 HelpUI.Checkbox(header, "Enable organ stock", ref organs.Enabled,
                     "Counts organs harvested locally from prisoners while the stock is kept.", true);
-                header.Label("Bodies fade when removed. Kept organ value ends when the stock leaves.");
+                var defenses = settings.Rule("defenses:local",1);
+                HelpUI.Checkbox(header, "Enable defenses", ref defenses.Enabled,
+                    "Counts the market value of your turrets and traps while they stand.", true);
+                header.Label("Bodies fade when removed. Kept organs and defenses count only while present.");
+                if (factionKey == null) GlobalSlider(header, "Weight of own dead", ref settings.OwnDeadWeight, 1, 5, 0.1f);
             }
             else
             {
@@ -67,8 +71,10 @@ namespace Deterrence
                 if (source.Rule.Key == selected) Widgets.DrawHighlightSelected(row);
                 else if (Mouse.IsOver(row)) Widgets.DrawHighlight(row);
                 string state=SourceState(source,settings);
-                string amount=source.Rule.BaseAmount.ToString("0.##") + (source.Rule.Key=="organs:local" ? "x value"
-                    : IsPerPower(source.Rule.Key) ? " per power" : RuleGrouping.IsBump(source.Rule.Key) ? " per act" : "/day");
+                string amount=source.Rule.BaseAmount.ToString("0.##") + (source.Rule.Key=="organs:local" || source.Rule.Key=="defenses:local" ? "x value"
+                    : IsPerPower(source.Rule.Key) ? " per power"
+                    : source.Rule.Key=="bump:raidWiped" ? "x raid deaths"
+                    : RuleGrouping.IsBump(source.Rule.Key) ? " per act" : "/day");
                 Widgets.Label(row.ContractedBy(4),source.Name.Truncate(row.width-8)+"\n"+(state=="On" ? amount : state));
                 TooltipHandler.TipRegion(row,source.Name+"\n"+source.Unit+"\n"+state);
                 if (Widgets.ButtonInvisible(row)) SelectSource(source.Rule.Key);
@@ -81,7 +87,7 @@ namespace Deterrence
 
         private void DrawDetails(Rect rect, Source source, DeterrenceSettings settings)
         {
-            if(source.Rule.Key=="organs:local") { DrawOrganDetails(rect,source,settings); return; }
+            if(source.Rule.Key=="organs:local" || source.Rule.Key=="defenses:local") { DrawStockDetails(rect,source,settings); return; }
             var rule=source.Rule;
             Rect view=new Rect(0,0,rect.width-20,Math.Max(rect.height,detailHeight));
             Widgets.BeginScrollView(rect,ref detailScroll,view);
@@ -99,12 +105,21 @@ namespace Deterrence
                 : "Turning this off ends maintained/growing contributions on refresh and starts their fade.");
             if(rule.Key=="climate:heat") GlobalSlider(listing,"Heat threshold (C)",ref settings.HeatThreshold,Math.Max(-100,settings.ColdThreshold),150,1);
             if(rule.Key=="climate:cold") GlobalSlider(listing,"Cold threshold (C)",ref settings.ColdThreshold,-150,Math.Min(100,settings.HeatThreshold),1);
-            DrawSourceEquation(listing, rule.Key, settings);
-            HelpUI.Label(listing,(IsPerPower(rule.Key) ? "Weight per combat power" : act ? "Deterrence per act" : "Initial daily rate")
-                +": "+rule.BaseAmount.ToString("0.##"),source.Unit+". "+(IsPerPower(rule.Key)
-                ? "Combat power is a fixed pawn-kind rating; injuries and skills do not change it."
-                : act ? "Adds this amount once per qualifying act, before colony scaling." : EnvironmentHelp(rule.Key)));
-            AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,1000000,IsPerPower(rule.Key)?0.1f:25,IsPerPower(rule.Key)?10:20000);
+            DrawSourceEquation(listing, rule.Key, settings, showColonyControls || rule.PopulationExponent > 0);
+            if(rule.Key=="bump:raidWiped")
+            {
+                HelpUI.Label(listing,"Multiple of the raid's death gains: "+rule.BaseAmount.ToString("0.##"),
+                    "At 0.5, a wiped-out raid earns half again what its members' deaths earned, 1.5 times in all. Colony size is already in the death gains.");
+                AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,5,0.05f,5);
+            }
+            else
+            {
+                HelpUI.Label(listing,(IsPerPower(rule.Key) ? "Weight per combat power" : act ? "Deterrence per act" : "Initial daily rate")
+                    +": "+rule.BaseAmount.ToString("0.##"),source.Unit+". "+(IsPerPower(rule.Key)
+                    ? "Combat power is a fixed pawn-kind rating; injuries and skills do not change it."
+                    : act ? "Adds this amount once per qualifying act, before colony scaling." : EnvironmentHelp(rule.Key)));
+                AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,1000000,IsPerPower(rule.Key)?0.1f:25,IsPerPower(rule.Key)?10:20000);
+            }
             if(rule.Key=="remains:animal") DrawAnimalPresets(listing,rule);
             if(rule.Key=="bump:human")
             {
@@ -144,31 +159,47 @@ namespace Deterrence
                 { rule.BaseAmount=amounts[i]; rule.Enabled=amounts[i]>0; buffers.Remove(rule.Key+":amount"); }
         }
 
-        private void DrawOrganDetails(Rect rect,Source source,DeterrenceSettings settings)
+        // Kept organs and defenses: current market value times a multiplier.
+        private void DrawStockDetails(Rect rect,Source source,DeterrenceSettings settings)
         {
             var rule=source.Rule;
+            bool defense=rule.Key=="defenses:local";
+            float fallback=defense?1:0.75f;
             Rect view=new Rect(0,0,rect.width-20,Math.Max(rect.height,detailHeight));
             Widgets.BeginScrollView(rect,ref detailScroll,view);
             var listing=HelpUI.SingleColumn(new Listing_Standard()); listing.Begin(view);
             SectionTitle(listing,source.Name);
-            HelpUI.Label(listing,"Maintained while kept; ends when the stock leaves.",
-                "Only new natural organs harvested locally from prisoners qualify. Bought or older unmarked organs do not. The harvest's one-time Reputation gain is separate.");
-            HelpUI.Equation(listing, "Stock", "Deterrence = stock value × multiplier",
-                "Stock value is the combined market value of locally harvested prisoner organs currently held.");
-            HelpUI.Label(listing,"Market-value multiplier: "+rule.BaseAmount.ToString("0.00")+"x",
-                "0 removes the stock contribution; 0.75 is the default; 1 equals stock value; 5 gives five times the value. Colony size does not scale organ stock.");
+            if(defense)
+            {
+                HelpUI.Label(listing,"Counts while built; ends when destroyed or removed.",
+                    "Your turrets, including mortars, and traps on colony maps. Walls, sandbags and embrasures do not count.");
+                HelpUI.Equation(listing, "Defenses", "Deterrence = defense value × multiplier",
+                    "Defense value is the combined market value of your turrets and traps. The game counts buildings at half value in threat wealth, so 0.5 cancels their own contribution.");
+                HelpUI.Label(listing,"Market-value multiplier: "+rule.BaseAmount.ToString("0.00")+"x",
+                    "0 removes the contribution; 0.5 cancels the threat wealth they add; 1 is the default; 5 gives five times the value. Colony size does not scale defenses.");
+            }
+            else
+            {
+                HelpUI.Label(listing,"Maintained while kept; ends when the stock leaves.",
+                    "Only new natural organs harvested locally from prisoners qualify. Bought or older unmarked organs do not. The harvest's one-time Reputation gain is separate.");
+                HelpUI.Equation(listing, "Stock", "Deterrence = stock value × multiplier",
+                    "Stock value is the combined market value of locally harvested prisoner organs currently held.");
+                HelpUI.Label(listing,"Market-value multiplier: "+rule.BaseAmount.ToString("0.00")+"x",
+                    "0 removes the stock contribution; 0.75 is the default; 1 equals stock value; 5 gives five times the value. Colony size does not scale organ stock.");
+            }
             AmountInput(listing,rule.Key+":amount",ref rule.BaseAmount,0,5,0.05f,5);
             DrawStandardExample(listing,source,settings);
             if(Foldout(listing,"Preview",ref showPreview))
             {
-                previewOrganValue=PreviewSlider(listing,"Example stock value",previewOrganValue,0,20000,100);
+                previewOrganValue=PreviewSlider(listing,defense?"Example defense value":"Example stock value",previewOrganValue,0,20000,100);
                 listing.Label("Maintained deterrence: "+F(SourceMath.KeptOrgans(previewOrganValue,1,rule.Enabled?rule.BaseAmount:0)));
             }
-            if(listing.ButtonText(inheritedSettings == null ? "Restore organ defaults" : "Use Global organ settings"))
+            string kind=defense?"defense":"organ";
+            if(listing.ButtonText(inheritedSettings == null ? "Restore "+kind+" defaults" : "Use Global "+kind+" settings"))
             {
                 var inherited = inheritedSettings?.Rule(rule.Key);
                 rule.Enabled = inherited?.Enabled ?? true;
-                rule.BaseAmount = inherited?.BaseAmount ?? 0.75f;
+                rule.BaseAmount = inherited?.BaseAmount ?? fallback;
                 ClearFactionRuleEdits(rule.Key, true);
                 buffers.Remove(rule.Key+":amount");
             }
@@ -254,7 +285,7 @@ namespace Deterrence
                 && (string.IsNullOrWhiteSpace(query) || (source.Name+" "+source.Group).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0);
 
         private static bool CategoryEnabled(Source source,DeterrenceSettings settings)
-            => source.Rule.Key=="organs:local" || (RuleGrouping.IsBump(source.Rule.Key)?settings.Reputation
+            => source.Rule.Key=="organs:local" || source.Rule.Key=="defenses:local" || (RuleGrouping.IsBump(source.Rule.Key)?settings.Reputation
                 : source.Rule.Key.StartsWith("remains:",StringComparison.Ordinal)?settings.Corpses:settings.Conditions);
 
         private static string SourceState(Source source,DeterrenceSettings settings)
@@ -267,7 +298,8 @@ namespace Deterrence
         }
 
         private static RuleValues PreviewRule(Source source,DeterrenceSettings settings)
-            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount,
+            => new RuleValues { Key=source.Rule.Key, BaseAmount=source.Rule.BaseAmount
+                    *(source.Rule.Key=="bump:raidWiped" ? 2000 : 1),
                 PopulationExponent=source.Rule.PopulationExponent,ReferencePopulation=source.Rule.ReferencePopulation,
                 Enabled=source.Installed && source.Rule.Enabled && CategoryEnabled(source,settings) };
 
@@ -276,6 +308,7 @@ namespace Deterrence
             var rule=PreviewRule(source,settings);
             if(!rule.Enabled) return 0;
             if(rule.Key=="organs:local") return SourceMath.KeptOrgans(1000,1,rule.BaseAmount);
+            if(rule.Key=="defenses:local") return SourceMath.Defenses(1000,rule.BaseAmount);
             if(rule.Key.StartsWith("remains:",StringComparison.Ordinal)) return SourceMath.MaintainedRemains(100,rule,colonists);
             if(RuleGrouping.IsDeathBump(rule.Key)) return SourceMath.DeathBump(100,rule,colonists,
                 rule.Key=="bump:human" && settings.IncludeHumanGear?1500:0,settings.HumanGearFraction);
@@ -288,8 +321,10 @@ namespace Deterrence
         private static string ExampleDescription(string key)
         {
             if(key=="organs:local") return "Stock value 1,000";
+            if(key=="defenses:local") return "Defense value 1,000";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "One body, 100 combat power";
             if(key=="bump:human") return "100 power + 1,500 original gear";
+            if(key=="bump:raidWiped") return "Raid deaths worth 2,000";
             if(RuleGrouping.IsDeathBump(key)) return "One death, 100 combat power";
             if(RuleGrouping.IsBump(key)) return "One qualifying act";
             if(key=="pollution:ground") return "1 day, 100% polluted map";
@@ -299,7 +334,7 @@ namespace Deterrence
             return "One day active";
         }
 
-        private static void DrawSourceEquation(Listing_Standard listing, string key, DeterrenceSettings settings)
+        private static void DrawSourceEquation(Listing_Standard listing, string key, DeterrenceSettings settings, bool colony)
         {
             string name, formula;
             if (key.StartsWith("remains:", StringComparison.Ordinal))
@@ -308,10 +343,15 @@ namespace Deterrence
             { name = "Gear"; formula = "Gain = (power × weight + gear × share) × colony factor"; }
             else if (RuleGrouping.IsDeathBump(key))
             { name = "Death"; formula = "Gain = combat power × weight × colony factor"; }
+            else if (key == "bump:raidWiped")
+            { name = "RaidWiped"; formula = "Gain = multiple × raid's death gains"; }
             else if (RuleGrouping.IsBump(key))
             { name = "Act"; formula = "Gain = amount × colony factor"; }
             else
             { name = "Daily"; formula = "Daily rate = rate × exposure × colony factor"; }
+
+            // Drop the colony factor while it is hidden and fixed.
+            if (!colony && formula.Contains(" × colony factor")) { name += "Fixed"; formula = formula.Replace(" × colony factor", ""); }
             HelpUI.Equation(listing, name, formula, SourceHelp(key));
             if (key == "climate:heat" || key == "climate:cold")
                 HelpUI.Equation(listing, key == "climate:heat" ? "HeatExposure" : "ColdExposure",
@@ -346,16 +386,20 @@ namespace Deterrence
                 }
                 else if(rule.Key=="organs:local")
                 { source.Name="Kept prisoner organs"; source.Unit="Current market-value multiplier"; source.Group="Organs"; source.Order=20; }
+                else if(rule.Key=="defenses:local")
+                { source.Name="Turrets and traps"; source.Unit="Current market-value multiplier"; source.Group="Defenses"; source.Order=25; }
                 else if(RuleGrouping.IsBump(rule.Key))
                 {
                     string kind=rule.Key.Substring(5);
                     source.Name=kind=="human"?"Hostile human death":kind=="mech"?"Hostile mechanoid death":kind=="animal"?"Hostile / manhunter animal death"
                         :kind=="organ"?"Prisoner organ harvest":kind=="failedSurgery"?"Failed removal surgery":kind=="amputation"?"Amputation (no organ)"
-                        :kind=="execution"?"Prisoner execution":kind=="ritual"?"Ritual reward":HumanName(kind);
-                    source.Group=RuleGrouping.IsDeathBump(rule.Key)?"Hostile deaths":kind=="ritual"?"Rituals":"Prisoner treatment";
-                    source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="ritual"?30
+                        :kind=="execution"?"Prisoner execution":kind=="ritual"?"Ritual reward":kind=="raidWiped"?"Raid wiped out"
+                        :kind=="baseDestroyed"?"Faction base destroyed":kind=="siteCleared"?"Site cleared":HumanName(kind);
+                    source.Group=RuleGrouping.IsDeathBump(rule.Key)||kind=="raidWiped"?"Hostile deaths":kind=="ritual"?"Rituals"
+                        :kind=="baseDestroyed"||kind=="siteCleared"?"Victories abroad":"Prisoner treatment";
+                    source.Order=RuleGrouping.IsDeathBump(rule.Key)?(kind=="human"?10:kind=="mech"?11:12):kind=="raidWiped"?13:kind=="ritual"?30:kind=="baseDestroyed"?40:kind=="siteCleared"?41
                         :kind=="organ"?20:kind=="failedSurgery"?21:kind=="amputation"?22:23;
-                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":"Deterrence / qualifying act";
+                    source.Unit=RuleGrouping.IsDeathBump(rule.Key)?"Deterrence / combat power":kind=="raidWiped"?"Multiple of the raid's death gains":"Deterrence / qualifying act";
                     source.Installed=kind!="ritual"||ideology; source.Requirement="Requires Ideology";
                 }
                 else
@@ -377,14 +421,18 @@ namespace Deterrence
         private static string HumanName(string name)=>Regex.Replace(name,"([a-z])([A-Z])","$1 $2");
         private static string SourceHelp(string key)
         {
+            if(key=="defenses:local") return "Your turrets, including mortars, and traps count their market value while they stand. Walls, sandbags and embrasures do not count.";
             if(key=="remains:animal") return "Hostile/manhunter animals only; ordinary hunted animals do not count. Rot does not reduce this amount.";
             if(key.StartsWith("remains:",StringComparison.Ordinal)) return "Hostile bodies count while kept, including graves and sarcophagi. Each body's fade is independent. Gear affects death gains on Reputation, not bodies.";
+            if(key=="bump:raidWiped") return "When every member of a hostile group on a colony map is killed, downed or captured and none escapes, Reputation gains this multiple of what their deaths earned. Downed members who die later add their share.";
+            if(key=="bump:baseDestroyed") return "Defeating a faction base until the game destroys it. Every colony gains this amount, scaled by its own colonists.";
+            if(key=="bump:siteCleared") return "Defeating every enemy at a site, such as a quest outpost or camp. Sites without enemies earn nothing. Every colony gains this amount, scaled by its own colonists.";
             if(key=="bump:ritual") return "Select reputation boost as an Ideology ritual's bonus reward. Positive outcomes add this gain; other rituals do not award it automatically.";
-            if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal. The kept organ's stock value is configured under Remains.";
+            if(key=="bump:organ") return "Successful local prisoner organ harvest, including lethal removal and a prosthetic installed over a healthy organ. The kept organ's stock value is configured under Warnings.";
             if(key=="bump:failedSurgery") return "A failed prisoner organ-removal or amputation attempt. This earns its own fixed amount, not the harvest amount.";
-            if(key=="bump:amputation") return "Successful prisoner removal without a harvested organ. One surgery earns one outcome.";
+            if(key=="bump:amputation") return "Successful prisoner removal without a harvested organ, including a prosthetic installed over a healthy part. One surgery earns one outcome.";
             if(key=="bump:execution") return "A completed prisoner execution. Prisoners do not also earn ordinary hostile-death gains.";
-            if(RuleGrouping.IsDeathBump(key)) return "One gain per qualifying hostile death. Maintained body value is configured separately under Remains. Prisoner surgeries and executions have separate weights under Prisoner treatment.";
+            if(RuleGrouping.IsDeathBump(key)) return "One gain per qualifying hostile death. Maintained body value is configured separately under Warnings. Prisoner surgeries and executions have separate weights under Prisoner treatment.";
             return EnvironmentHelp(key);
         }
         private static string EnvironmentHelp(string key)

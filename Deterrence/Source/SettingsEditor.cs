@@ -29,7 +29,8 @@ namespace Deterrence
         private float detailHeight = 850, generalHeight = 1000, curvesHeight = 800, miscHeight = 500;
         private float plottedBiomeExponent = float.NaN;
         private float plottedIslandFactor = float.NaN;
-        private List<SimpleCurveDrawInfo> terrainCurves;
+        private List<SimpleCurveDrawInfo> terrainCurves, rateCurves, retreatCurves;
+        private string rateSignature, retreatSignature;
         private const int DefaultExampleColonists = 5;
         private int previewPopulation = DefaultExampleColonists;
         private bool showColonyControls;
@@ -81,7 +82,7 @@ namespace Deterrence
             if (tab == (int)SettingsSection.Formula) DrawFormula(content, effective, settings);
             else if (tab == (int)SettingsSection.Curves) DrawCurves(content, effective);
             else if (tab == (int)SettingsSection.Summary) DrawSummary(content, effective);
-            else if (tab == (int)SettingsSection.Misc) DrawMisc(content, effective);
+            else if (tab == (int)SettingsSection.Options) DrawOptions(content, effective, settings);
             else DrawSources(content, effective);
             effective.Sanitize();
             if (before != null) SaveFactionEdits(settings, overrides, before, effective);
@@ -94,7 +95,7 @@ namespace Deterrence
             var listing = HelpUI.SingleColumn(new Listing_Standard()); listing.Begin(view);
             HelpUI.ThreatEquation(listing, settings, centered: true);
             HelpUI.Checkbox(listing, "Enable deterrence", ref settings.Enabled,
-                "Subtracts Remains, Reputation, and Hazards from threat wealth. The meters keep tracking in either mode.", true);
+                "Subtracts Warnings, Reputation, and Hazards from threat wealth. The meters keep tracking in either mode.", true);
             listing.Gap(6);
             HelpUI.Checkbox(listing, "Enable biome factor", ref settings.BiomeWealthScaling,
                 "Multiplies threat wealth by settlement weight raised to Biome strength.", true);
@@ -126,20 +127,14 @@ namespace Deterrence
             if (settings.BiomeWealthScaling || settings.IslandWealthScaling) DrawTerrainPreview(listing, settings);
             listing.GapLine();
             SectionTitle(listing, "Settings guide");
-            listing.Label("Remains: bodies and locally harvested prisoner organs kept at the colony.");
+            listing.Label("Warnings: hostile bodies, kept prisoner organs, and turrets and traps at the colony.");
             listing.Label("Reputation: one-time gains from hostile deaths, prisoner treatment, and ritual rewards.");
             listing.Label("Hazards: pollution, regional devices, toxic weather, hives, and outdoor extremes.");
             listing.Label("Curves: change growth and fading.");
             listing.Label("Summary: compare contributions by source and review the current formula.");
-            listing.Label("Misc: separate game-wealth adjustments, including smoothed surfaces.");
+            listing.Label("Options: colony size scaling, faction overrides, smoothed surfaces, quests, arrivals and raiders.");
             listing.Label("Presets: save or restore a named set of settings.");
             listing.GapLine();
-            SectionTitle(listing, "Options");
-            HelpUI.Checkbox(listing, "Colony size scaling", ref global.ShowAdvancedColonyScaling,
-                "Shows controls for colony size scaling, sample colonist inputs, and extra Summary columns. Existing scaling applies with the controls hidden.");
-            if (factionKey == null)
-                HelpUI.Checkbox(listing, "Faction overrides", ref global.FactionOverridesEnabled,
-                    "Shows a faction selector on settings tabs. Overrides apply after the game chooses a faction for an ordinary enemy raid.");
             if (Current.Game != null && listing.ButtonText("Open meters")) OpenMeters();
             generalHeight = listing.CurHeight + 20; listing.End(); Widgets.EndScrollView();
         }
@@ -180,11 +175,23 @@ namespace Deterrence
             DeterrenceGraphs.Draw(listing.GetRect(210), terrainCurves, 0, 100, "Biome settlement weight (%)", 100);
         }
 
-        private void DrawMisc(Rect rect, DeterrenceSettings settings)
+        private void DrawOptions(Rect rect, DeterrenceSettings settings, DeterrenceSettings global)
         {
             Rect view = new Rect(0, 0, rect.width - 20, Math.Max(rect.height, miscHeight));
             Widgets.BeginScrollView(rect, ref miscScroll, view);
             var listing = HelpUI.SingleColumn(new Listing_Standard()); listing.Begin(view);
+            HelpUI.Checkbox(listing, "Colony size scaling", ref global.ShowAdvancedColonyScaling,
+                "Shows controls for colony size scaling, sample colonist inputs, and extra Summary columns. Existing scaling applies with the controls hidden.", true);
+            if (factionKey == null)
+            {
+                listing.Gap(6);
+                HelpUI.Checkbox(listing, "Faction overrides", ref global.FactionOverridesEnabled,
+                    "Shows a faction selector on settings tabs. Overrides apply after the game chooses a faction for an ordinary enemy raid. Infestations use the Insect profile; mech clusters and crashed ship parts use the Mechanoid profile.", true);
+                listing.Gap(6);
+                HelpUI.Checkbox(listing, "Apply to quests", ref global.AdjustQuests,
+                    "Quests and quest sites take threat points from the combined threat wealth of your colonies. Their rewards scale with those points. When on, the formula also lowers quest threats and rewards. When off, quests use the game's own threat wealth.", true);
+            }
+            listing.GapLine();
             SectionTitle(listing, "Base threat");
             HelpUI.Equation(listing, "Surface", "Surface contribution = counted value × multiplier",
                 "Counted value is the contribution of smoothed floors and walls to the game's base threat wealth.");
@@ -196,7 +203,93 @@ namespace Deterrence
                     .SurfaceDiscountFor(Find.CurrentMap, settings.SmoothedSurfaceMultiplier);
                 listing.Label("Current map surface discount: " + F(discount) + " (last refresh).");
             }
+            if (factionKey == null) DrawGlobalOptions(listing, global);
+            else
+            {
+                listing.Gap();
+                listing.Label("Quest, arrival and raider settings are global. A faction profile still changes r for its own raids.");
+            }
             miscHeight = listing.CurHeight + 20; listing.End(); Widgets.EndScrollView();
+        }
+
+        private void DrawGlobalOptions(Listing_Standard listing, DeterrenceSettings global)
+        {
+            // Define Threat and r once; arrival frequency and raider retreat both use them.
+            listing.GapLine();
+            SectionTitle(listing, "Threat ratio");
+            HelpUI.ThreatEquation(listing, global);
+            listing.Label("Base is the game's threat wealth after the surface adjustment above. Deterrence is Warnings + Reputation + Hazards.");
+            HelpUI.Equation(listing, "ThreatRatio", "r = Threat / Base",
+                "Each arrival uses the profile of the faction that sends it, and Weight of own dead from the Warnings tab. Wanderers have no faction and use the colony's r.");
+            listing.Label("r is 1 without deterrence and falls toward 0 as deterrence and the terrain factors remove threat wealth. It is computed for the faction that is coming.");
+
+            listing.GapLine();
+            HelpUI.Checkbox(listing, "Deter outsider arrivals", ref global.ArrivalFrequency,
+                "Deterred colonies receive fewer raids, traders and visitors. The size of each arrival still follows the formula.", true);
+            if (global.ArrivalFrequency) DrawArrivalFrequency(listing, global);
+
+            listing.GapLine();
+            HelpUI.Checkbox(listing, "Raiders retreat sooner", ref global.RaiderRetreat,
+                "Raiders flee after fewer losses from a deterred colony.", true);
+            if (global.RaiderRetreat) DrawRaiderRetreat(listing, global);
+        }
+
+        private void DrawArrivalFrequency(Listing_Standard listing, DeterrenceSettings global)
+        {
+            HelpUI.Equation(listing, "ArrivalRate", "Rate = vanilla rate × (1 − s (1 − r)^p)",
+                "Applies to storyteller arrivals on colony maps. Quest arrivals, drop pods and orbital traders keep their usual rate.");
+            listing.Label("s is the most the rate can drop: at 50%, a fully deterred colony (r = 0) gets half as many arrivals. p is the shape: at 1 the effect grows steadily as r falls; above 1, light deterrence does little and most of the effect comes near r = 0.");
+            listing.Label("Max reduction (s)");
+            GlobalSlider(listing, "Raids", ref global.RaidSkipStrength, 0, 1, 0.05f, fraction: true);
+            GlobalSlider(listing, "Traders and visitors", ref global.VisitorSkipStrength, 0, 1, 0.05f, fraction: true);
+            GlobalSlider(listing, "Shape", ref global.SkipExponent, 0.25f, 4, 0.05f, symbol: "p");
+            listing.Label("At r = 0.5: raids at " + SourceMath.RateFactor(0.5, global.RaidSkipStrength, global.SkipExponent).ToString("P0")
+                + " and traders and visitors at " + SourceMath.RateFactor(0.5, global.VisitorSkipStrength, global.SkipExponent).ToString("P0")
+                + " of the vanilla rate.");
+
+            string signature = global.RaidSkipStrength + "/" + global.VisitorSkipStrength + "/" + global.SkipExponent;
+            if (rateCurves == null || rateSignature != signature)
+            {
+                rateSignature = signature;
+                rateCurves = new List<SimpleCurveDrawInfo> {
+                    RatioSeries("Raids", DeterrenceGraphs.VanillaColor, r => SourceMath.RateFactor(r, global.RaidSkipStrength, global.SkipExponent)),
+                    RatioSeries("Traders and visitors", DeterrenceGraphs.AdjustedColor, r => SourceMath.RateFactor(r, global.VisitorSkipStrength, global.SkipExponent)) };
+            }
+            listing.Label("Arrival rate (% of vanilla)");
+            DeterrenceGraphs.Draw(listing.GetRect(210), rateCurves, 0, 100, "Threat ratio r (%)", 100);
+            listing.Label("100% = no deterrence, 0% = fully deterred.");
+        }
+
+        private void DrawRaiderRetreat(Listing_Standard listing, DeterrenceSettings global)
+        {
+            HelpUI.Equation(listing, "RetreatPoint", "Retreat threshold = vanilla threshold × (1 − s (1 − r)^p)",
+                "Raids that never flee, such as mechanoids and insects, are unaffected.");
+            listing.Label("The vanilla threshold is the share of its group a raid loses before fleeing, 40–70% depending on the faction. r and p are the same as for arrivals.");
+            GlobalSlider(listing, "Max reduction", ref global.RetreatStrength, 0, 1, 0.05f, fraction: true, symbol: "s");
+            if (!global.ArrivalFrequency) GlobalSlider(listing, "Shape", ref global.SkipExponent, 0.25f, 4, 0.05f, symbol: "p");
+            listing.Label("At r = 0.5, a raid that would flee at 50% losses flees at "
+                + SourceMath.RetreatPoint(0.5, 0.5, global.RetreatStrength, global.SkipExponent).ToString("P0") + ".");
+
+            string signature = global.RetreatStrength + "/" + global.SkipExponent;
+            if (retreatCurves == null || retreatSignature != signature)
+            {
+                retreatSignature = signature;
+                retreatCurves = new List<SimpleCurveDrawInfo> {
+                    RatioSeries("Vanilla 70%", DeterrenceGraphs.VanillaColor, r => SourceMath.RetreatPoint(0.7, r, global.RetreatStrength, global.SkipExponent)),
+                    RatioSeries("Vanilla 40%", DeterrenceGraphs.CreditColor, r => SourceMath.RetreatPoint(0.4, r, global.RetreatStrength, global.SkipExponent)) };
+            }
+            listing.Label("Retreat threshold (% of group lost)");
+            DeterrenceGraphs.Draw(listing.GetRect(210), retreatCurves, 0, 100, "Threat ratio r (%)", 100);
+            listing.Label("100% = no deterrence, 0% = fully deterred.");
+        }
+
+        // Plot a share against r in percent, from 0 to 100.
+        private static SimpleCurveDrawInfo RatioSeries(string label, Color color, Func<double, double> share)
+        {
+            var series = DeterrenceGraphs.Series(label, color,
+                Enumerable.Range(0, 51).Select(i => new CurvePoint(2 * i, (float)(100 * share(i / 50.0)))));
+            series.valueFormat = "{0:0.#}%";
+            return series;
         }
 
         private static void OpenMeters()

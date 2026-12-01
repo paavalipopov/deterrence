@@ -46,6 +46,9 @@ namespace Deterrence
             => CreditMath.Positive(unitMarketValue) * Math.Max(0, count)
                 * Math.Min(5, CreditMath.Positive(multiplier, 0.75));
 
+        // Turrets and traps count their current market value, like kept organs.
+        public static double Defenses(double marketValue, double multiplier) => KeptOrgans(marketValue, 1, multiplier);
+
         public static double MaintainedRemains(double power, RuleValues rule, int population)
             => CreditMath.Positive(power) * rule.AmountFor(population);
 
@@ -90,6 +93,23 @@ namespace Deterrence
             double adjusted = budget * ((double)factionPoints / globalPoints);
             return adjusted <= float.MaxValue ? (float)adjusted : budget;
         }
+
+        // Share of Base that still counts as threat: 1 without deterrence, 0 when nothing counts.
+        public static double ThreatRatio(double threat, double baseWealth)
+            => CreditMath.Finite(threat) && CreditMath.Finite(baseWealth) && baseWealth > 0
+                ? Math.Max(0, Math.Min(1, threat / baseWealth)) : 1;
+
+        public static double SkipChance(double ratio, double strength, double exponent)
+            => Math.Min(1, CreditMath.Positive(strength))
+                * Math.Pow(1 - Math.Max(0, Math.Min(1, ratio)), Math.Max(0.01, CreditMath.Positive(exponent, 2)));
+
+        // Share of the vanilla rate that still happens: 1 at r = 1, and 1 - s at r = 0.
+        public static double RateFactor(double ratio, double strength, double exponent)
+            => 1 - SkipChance(ratio, strength, exponent);
+
+        // Raiders flee after a smaller share of losses as the ratio for their faction falls.
+        public static double RetreatPoint(double vanilla, double ratio, double strength, double exponent)
+            => CreditMath.Positive(vanilla) * RateFactor(ratio, strength, exponent);
 
         public static double BiomeMultiplier(double settlementWeight, double exponent, bool enabled)
         {

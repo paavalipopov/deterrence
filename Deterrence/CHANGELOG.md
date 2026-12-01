@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.14.0
+
+- The package ID is now `dog.deterrence`. After updating, enable Deterrence again in the mod list; saves and settings carry over.
+- The Remains meter and settings tab are now **Warnings**, since they also hold kept organs and defenses.
+- Misc is now **Options**, placed after Hazards. It also holds **Colony size scaling** and **Faction overrides**, moved from Formula, and the new quest, arrival and raider settings.
+- The built-in Defaults preset is now **Flat**.
+- The mod list and settings show the shield icon from the bottom bar.
+- Added **Apply to quests** under Options. When it is off, quests and quest sites size their threats and rewards from the game's own threat wealth.
+- Added the built-in **Smart** preset. Waster pirates ignore pollution and toxic hazards, insects ignore remains and reputation, and mechanoids ignore hazards.
+- Faction profiles now also size infestations (Insect) and mech clusters and crashed ship parts (Mechanoid).
+- Kept bodies pass their total value through the hazard growth curve, so large graveyards count less per body. Existing colonies see their remains total recalculated on load. A removed body fades its marginal contribution.
+- In the meters, click a body, organ or defense row to select it, or the grave or container holding it, without closing the window. This replaces the locator arrow button. Bodies are listed from least to most deterrence. State and Change are merged into one Status column: daily growth, Kept, Present or Buried, and how long fading has left.
+- Hazard tooltips in the meters compare raw exposure and the raw daily rate with what counts after the slowdown, for each hazard, each group and the Hazards total.
+- Added **Deter outsider arrivals** under Options. Raids, and traders and visitors, arrive at vanilla rate × (1 − s (1 − r)^p), where r = Threat / Base for the faction that is coming. On by default.
+- Added **Raid wiped out** under Reputation: when no member of a hostile group escapes, Reputation gains 0.5 x what their deaths earned, 1.5 times in all.
+- Added **Victories abroad** under Reputation. Destroying a faction base adds 10,000 to every colony; clearing a site's enemies, such as a quest outpost, adds 5,000.
+- Traders, visitors and travelers from allied factions are never turned away.
+- Added **Raiders retreat sooner**. Raiders flee once their losses reach vanilla threshold × (1 − s (1 − r)^p); the vanilla threshold is 40–70%, depending on the faction. On by default.
+- Added **Weight of own dead** on the Warnings tab: a faction counts the remains of its own members this many times when it raids, visits or decides whether to retreat.
+- Bodies recorded before the mod was enabled now count by their status at death. Older bodies infer that status from faction relations when first seen.
+- Maddened or scaria animals count only when they are wild.
+- Fading lasts longer by default: 10,000 deterrence now fades in 14 days instead of 10, so a mid-size raid's reputation lasts about 7 days.
+- Removed the **Allowed faction status** corpse storage filter. Status at death and individual factions cover the same choices.
+- Added a **Counts toward deterrence** branch at the top of the humanlike corpse storage filters. It matches the Warnings meter, so prisoners who died in the colony, and raiders whose status at death is Neutral, can still go to the same graves.
+- The ritual reward default rises from 5,000 to 20,000. Restore its default to pick up the new amount.
+- Added **Turrets and traps** under Warnings: your turrets, including mortars, and traps count their market value x 1 while they stand; turrets that need power count only while powered. 0.5 cancels the threat wealth they add.
+- A prosthetic installed over a healthy prisoner part now earns reputation, as the game already treats it as a harvest: an organ harvest if the part drops an organ, otherwise an amputation.
+- The hourly refresh no longer scans every item for prisoner organs or every thing for hives. The smoothed-surface scan uses floor values computed once.
+- Each patch class is applied separately, so one missing game method no longer disables the rest.
+
 ## 0.13.1
 
 - The buildup line on Curves now shows the long-run linear, power-law or logarithmic trend for the selected growth shape.

@@ -11,10 +11,11 @@ namespace Deterrence
 {
     internal static class CorpseFilterMenu
     {
-        internal static readonly string[] Titles = { "Allowed status at death", "Allowed faction status", "Allowed factions" };
+        // Branch order: deterrence, status at death, factions.
+        internal static readonly string[] Titles = { "Counts toward deterrence", "Allowed status at death", "Allowed factions" };
         private static readonly string[] Tips = {
+            "Whether the body counts toward the Warnings meter: hostile bodies and prisoners who died in the colony.",
             "The pawn’s individual role when they died. Older bodies use a saved estimate from their faction.",
-            "The faction’s current relationship to your colony. Your own faction and factionless pawns pass Any.",
             "The faction the pawn belonged to at death. Any also allows newly generated factions."
         };
         private sealed class Foldouts { public int Open; public Foldouts() { } }
@@ -35,9 +36,12 @@ namespace Deterrence
 
         private static List<KeyValuePair<int, string>> Options(int branch, CorpseStorageRules rules)
         {
-            if (branch < 2) return new List<KeyValuePair<int, string>> {
+            if (branch == 0) return new List<KeyValuePair<int, string>> {
+                new KeyValuePair<int, string>(1, "Counts"), new KeyValuePair<int, string>(2, "Does not count")
+            };
+            if (branch == 1) return new List<KeyValuePair<int, string>> {
                 new KeyValuePair<int, string>(1, "Hostile"), new KeyValuePair<int, string>(2, "Neutral"),
-                new KeyValuePair<int, string>(4, branch == 0 ? "Friendly" : "Allied")
+                new KeyValuePair<int, string>(4, "Friendly")
             };
             var names = new Dictionary<int, string>(BurialRegistry.Current.KnownNames);
             if (rules.Factions != null)
@@ -67,17 +71,27 @@ namespace Deterrence
                 var ids = rules.Factions;
                 return ids == null ? "Any" : ids.Count == 0 ? "None" : ids.Count == 1 ? ids.Values.First() : ids.Count + " selected";
             }
-            int mask = branch == 0 ? rules.Status : rules.Diplomacy;
+            int mask = Mask(rules, branch);
+            if (branch == 0) return mask == 0 ? "None" : mask == 1 ? "Counts" : mask == 2 ? "Does not count" : "Any";
             switch (mask)
             {
                 case -1: return "Any";
                 case 0: return "None";
                 case 1: return "Hostile";
                 case 2: return "Neutral";
-                case 4: return branch == 0 ? "Friendly" : "Allied";
+                case 4: return "Friendly";
                 case 7: return "3 selected";
                 default: return "2 selected";
             }
+        }
+
+        private static int Mask(CorpseStorageRules rules, int branch)
+            => branch == 0 ? rules.Counts : rules.Status;
+
+        private static void SetMask(CorpseStorageRules rules, int branch, int mask)
+        {
+            if (branch == 0) rules.Counts = mask;
+            else rules.Status = mask;
         }
 
         [HarmonyPatch(typeof(Listing_TreeThingFilter), "ThisOrDescendantsVisibleAndMatchesSearch")]
@@ -129,14 +143,13 @@ namespace Deterrence
                     if (any || none)
                     {
                         if (i == 2) rules.Factions = any ? null : new Dictionary<int, string>();
-                        else if (i == 0) rules.Status = any ? -1 : 0;
-                        else rules.Diplomacy = any ? -1 : 0;
+                        else SetMask(rules, i, any ? -1 : 0);
                         store.owner.Notify_SettingsChanged();
                     }
                     foreach (var option in choices)
                     {
                         if (search && !titleMatch && !___searchFilter.Matches(option.Value)) continue;
-                        int mask = i == 0 ? rules.Status : rules.Diplomacy;
+                        int mask = i == 2 ? 0 : Mask(rules, i);
                         bool allowed = i == 2 ? rules.Factions == null || rules.Factions.ContainsKey(option.Key)
                             : (mask & option.Key) != 0;
                         bool next = allowed;
@@ -152,9 +165,8 @@ namespace Deterrence
                         }
                         else
                         {
-                            mask = next ? mask | option.Key : (mask & 7) & ~option.Key;
-                            if (i == 0) rules.Status = mask;
-                            else rules.Diplomacy = mask;
+                            mask = next ? mask | option.Key : (mask & (i == 0 ? 3 : 7)) & ~option.Key;
+                            SetMask(rules, i, mask);
                         }
                         store.owner.Notify_SettingsChanged();
                     }

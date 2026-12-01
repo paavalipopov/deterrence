@@ -73,6 +73,10 @@ foreach ($target in @(
     @('RimWorld.MedicalRecipesUtility','SpawnNaturalPartIfClean'),
     @('RimWorld.ExecutionUtility','DoExecutionByCut'),
     @('RimWorld.Recipe_RemoveBodyPart','ApplyOnPawn'),
+    @('RimWorld.Recipe_InstallArtificialBodyPart','ApplyOnPawn'),
+    @('Verse.AI.Group.Lord','Notify_PawnLost'),
+    @('RimWorld.Planet.SettlementDefeatUtility','CheckDefeated'),
+    @('RimWorld.Planet.Site','CheckAllEnemiesDefeated'),
     @('RimWorld.Recipe_Surgery','CheckSurgeryFail'),
     @('Verse.Pawn','Kill'),
     @('RimWorld.StorytellerUtility','DefaultParmsNow'),
@@ -84,6 +88,7 @@ foreach ($target in @(
 )) {
     if (!($assembly.GetType($target[0]).GetMethods($flags) | Where-Object Name -eq $target[1])) { throw "Missing patch target $target" }
 }
+if (!$assembly.GetType('RimWorld.Planet.Site').GetField('allEnemiesDefeatedSignalSent',$flags)) { throw 'Missing site cleared signal field' }
 'PASS installed-game patch targets exist; live surgery/execution flows still require in-game testing'
 
 $stockRule = $settings.Rule('organs:local',0.75,$true)
@@ -95,7 +100,7 @@ if ($stockRule.BaseAmount -ne 5 -or $stockRule.PopulationExponent -ne 0) { throw
 $thingDefType = $assembly.GetType('Verse.ThingDef')
 $thingType = $assembly.GetType('Verse.ThingWithComps')
 # Constructors touch Unity textures, so only these synthetic test fixtures bypass them.
-$testDef = [Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject($thingDefType)
+$testDef = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($thingDefType)
 $assembly.GetType('Verse.Def').GetField('defName').SetValue($testDef,'Deterrence_TestNaturalOrgan')
 $thingDefType.GetField('thingClass').SetValue($testDef,$thingType)
 $defListType = [System.Collections.Generic.List``1].MakeGenericType($thingDefType)
@@ -108,7 +113,7 @@ $setupType.GetMethod('InstallOn').Invoke($null,$installArgs) | Out-Null
 if ($thingDefType.GetField('comps').GetValue($testDef).Count -ne 1) { throw 'Duplicate provenance comps added' }
 $testItems = @()
 for ($index=0; $index -lt 3; $index++) {
-    $item = [Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject($thingType)
+    $item = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($thingType)
     $baseThingType = $assembly.GetType('Verse.Thing')
     $baseThingType.GetField('def').SetValue($item,$testDef)
     $baseThingType.GetField('stackCount').SetValue($item,1)
@@ -136,7 +141,7 @@ if ([Math]::Abs($freshSettings.Rule('remains:animal',1,$true).BaseAmount - 0.4) 
 
 $listingType = $assembly.GetType('Verse.Listing_Standard')
 $baseListingType = $assembly.GetType('Verse.Listing')
-$listing = [Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject($listingType)
+$listing = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($listingType)
 $unityCore = [Reflection.Assembly]::LoadFrom((Join-Path $managed 'UnityEngine.CoreModule.dll'))
 $rectType = $unityCore.GetType('UnityEngine.Rect')
 $listingRect = [Activator]::CreateInstance($rectType,[object[]]@([float]0,[float]0,[float]400,[float]40))
@@ -169,8 +174,15 @@ $missingBody.Advance($missingBody.EndDay + $missingBody.DecayDuration)
 if ($missingBody.Balance -ne 0) { throw 'Removed corpse credit never expired' }
 'PASS disappearance reconciliation: missing corpse fades once to zero; buried corpse remains'
 
-$ritualRule=$freshSettings.Rule('bump:ritual',5000,$true)
-if ($ritualRule.BaseAmount -ne 5000) { throw 'Ritual reward default missing' }
+$ritualRule=$freshSettings.Rule('bump:ritual',20000,$true)
+if ($ritualRule.BaseAmount -ne 20000) { throw 'Ritual reward default missing' }
+if ($freshSettings.Rule('bump:raidWiped',0.5,$true).BaseAmount -ne 0.5) { throw 'Raid wiped-out default missing' }
+if ($freshSettings.Rule('bump:baseDestroyed',10000,$true).BaseAmount -ne 10000 -or $freshSettings.Rule('bump:siteCleared',5000,$true).BaseAmount -ne 5000) { throw 'Victory abroad defaults missing' }
+$organAct=$freshSettings.Rule('bump:organ',1000,$true)
+if ($organAct.BaseAmount -ne 1000) { throw 'Organ harvest default missing' }
+$organAct.BaseAmount = 5; $freshSettings.Sanitize()
+if ($organAct.BaseAmount -ne 5) { throw 'Small organ harvest amount changed' }
+$organAct.BaseAmount = 1000
 $workerType=$modAssembly.GetType('Deterrence.RitualReputation')
 if ($workerType.BaseType.FullName -ne 'RimWorld.RitualAttachableOutcomeEffectWorker') { throw 'Wrong ritual extension point' }
 [xml]$ritualXml=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\Defs\Rituals\ReputationReward.xml') -Raw
@@ -216,7 +228,7 @@ if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot ('..\Textures\' + $button.
 'PASS formula-switch migration and compact Deterrence button beside World'
 
 $meterNodes = [Collections.Generic.List[Deterrence.MeterNode]]::new()
-foreach ($item in @(@('hostile-remains','Remains',10),@('violence','Reputation',20),@('hazards','Hazards',70))) {
+foreach ($item in @(@('hostile-remains','Warnings',10),@('violence','Reputation',20),@('hazards','Hazards',70))) {
     $meter = [Deterrence.MeterNode]::new()
     $meter.Key,$meter.Label,$meter.Credit = $item
     $meterNodes.Add($meter)
@@ -262,6 +274,7 @@ if (($original.a -join ',') -ne '0,255,0,0,255,0' -or ($reduced.a -join ',') -ne
 
 $curveSettings = [Activator]::CreateInstance($settingsType)
 $curveSettings.FadeByHistory = $true
+$curveSettings.RecoveryDays = 10
 $curveSettings.GrowthShape = 0
 $historyLedger = [Activator]::CreateInstance($ledgerType)
 $historyEntries = $ledgerType.GetField('entries',$flags).GetValue($historyLedger)
@@ -571,8 +584,8 @@ if ($keptBody.Balance -ne 500) { throw 'Faction and Global share a mutable ledge
 
 $raidPointsType = $modAssembly.GetType('Deterrence.FactionRaidPoints')
 $parmsType = $assembly.GetType('RimWorld.IncidentParms')
-$raidWorker = [Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject($assembly.GetType('RimWorld.IncidentWorker_RaidEnemy'))
-$map = [Runtime.CompilerServices.RuntimeHelpers]::GetUninitializedObject($assembly.GetType('Verse.Map'))
+$raidWorker = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($assembly.GetType('RimWorld.IncidentWorker_RaidEnemy'))
+$map = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($assembly.GetType('Verse.Map'))
 $assembly.GetType('Verse.Map').GetField('uniqueID',$flags).SetValue($map,[int]42)
 $parms = [Activator]::CreateInstance($parmsType)
 $parms.target = $map
@@ -602,11 +615,15 @@ try {
     $copy.points = 1400
     $end.Invoke($null,@($frame,$false)) | Out-Null
     if ($copy.points -ne 700) { throw 'Failed raid attempt did not restore original points' }
+    # Raid skip and own-dead weighting still need the budget with faction overrides off.
     $globalSettings.FactionOverridesEnabled = $false
-    if ($null -ne $begin.Invoke($null,@($raidWorker,$copy))) { throw 'Turning faction overrides off did not bypass sizing' }
+    $offFrame = $begin.Invoke($null,@($raidWorker,$copy))
+    if ($null -eq $offFrame) { throw 'Storyteller budget was not tracked with faction overrides off' }
+    $end.Invoke($null,@($offFrame,$true)) | Out-Null
+    if ($copy.points -ne 700) { throw 'An attempt with nothing applied changed the raid points' }
 } finally {
     $modSettingsField.SetValue($null,$originalSettings)
 }
-'PASS raid budget provenance, Randy/copy tracking, quest bypass, and failed-attempt rollback'
+'PASS raid budget provenance, Randy/copy tracking, quest bypass, failed-attempt rollback, and tracking with overrides off'
 
 

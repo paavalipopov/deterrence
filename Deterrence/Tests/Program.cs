@@ -343,13 +343,13 @@ internal static class Program
                 Require(RuleGrouping.SectionFor(key) == SettingsSection.Hazards, "Wrong habitat group: " + key);
             foreach (string key in new[] { "condition:ToxicFallout", "infestation:hives" })
                 Require(RuleGrouping.SectionFor(key) == SettingsSection.Hazards, "Wrong event group: " + key);
-            Require(RuleGrouping.SectionFor("remains:human") == SettingsSection.Remains, "Remains routing");
+            Require(RuleGrouping.SectionFor("remains:human") == SettingsSection.Warnings, "Remains routing");
             Require(!RuleGrouping.IsSupported("illness:Flu"), "Illness must not be selectable");
         });
         Check("menu section order follows the description", () =>
         {
             string actual = string.Join(",", Enum.GetNames<SettingsSection>());
-            Require(actual == "Formula,Remains,Reputation,Hazards,Curves,Summary,Misc,Presets", "Documentation/menu order mismatch");
+            Require(actual == "Formula,Warnings,Reputation,Hazards,Options,Curves,Summary,Presets", "Documentation/menu order mismatch");
         });
         Check("illness migration removes active and recovering legacy sources only", () =>
         {
@@ -455,6 +455,9 @@ internal static class Program
             Require(SurgeryOutcome.RuleFor(false, true, true) == "bump:organ", "Harvest not recognized");
             Require(SurgeryOutcome.RuleFor(false, false, true) == "bump:amputation", "Amputation not counted");
             Require(SurgeryOutcome.RuleFor(false, false, false) == null, "No removal gave free credit");
+            Require(SurgeryOutcome.InstallRuleFor(false, true) == "bump:organ", "Install over an organ not counted as harvest");
+            Require(SurgeryOutcome.InstallRuleFor(false, false) == "bump:amputation", "Install over a limb not counted as amputation");
+            Require(SurgeryOutcome.InstallRuleFor(true, true) == null, "Failed install gave credit");
         });
         Check("kept organs scale with current stock value and quantity", () =>
         {
@@ -468,7 +471,14 @@ internal static class Program
             Equal(0, SourceMath.KeptOrgans(1000, 0, 0.75));
             Equal(0, SourceMath.KeptOrgans(-1000, 1, 0.75));
             Equal(5000, SourceMath.KeptOrgans(1000, 1, 20));
-            Require(RuleGrouping.SectionFor("organs:local") == SettingsSection.Remains, "Organ controls missing from Remains");
+            Require(RuleGrouping.SectionFor("organs:local") == SettingsSection.Warnings, "Organ controls missing from Remains");
+            Require(RuleGrouping.SectionFor("defenses:local") == SettingsSection.Warnings, "Defense controls missing from Remains");
+            Equal(1000, SourceMath.Defenses(1000, 1));
+            Equal(500, SourceMath.Defenses(1000, 0.5));
+            Equal(0, SourceMath.Defenses(1000, 0));
+            Equal(5000, SourceMath.Defenses(1000, 20));
+            Require(MeterGrouping.IsRemains(new LedgerValues { Key="defenses:7", SourceKey="defenses:local", MapId=7, Active=true, Balance=1000 }), "Defenses missing from Remains meter");
+            Require(MeterGrouping.BodyKind(new LedgerValues { Key="defenses:7", SourceKey="defenses:local" }) == "defenses", "Defenses grouped as bodies");
         });
         Check("hostile remains groups bodies and organs once and keeps maps separate", () =>
         {
@@ -486,7 +496,27 @@ internal static class Program
             Require(groups[0].Kind == MeterKind.HostileRemains && groups[0].Present==2 && groups[0].Fading==1, "Wrong remains summary");
             var tree = MeterTree.Build(groups, new[] { new OrganStockValues { Key="item:1", Label="Lung", Credit=750, MarketValue=1000, Count=1 } }, 1);
             Equal(3650, MeterTree.All(tree).Where(n=>n.Children.Count==0).Sum(n=>n.Credit));
-            Require(MeterTree.All(tree).Any(n=>n.State=="Buried"), "Burial state lost");
+            Require(MeterTree.All(tree).Any(n=>n.Status=="Buried"), "Burial state lost");
+        });
+        Check("bodies are listed from least to most deterrence", () =>
+        {
+            var bodies = new[] {
+                new LedgerValues { Key="remains:1", SourceKey="remains:human", Label="Ann (remains)", CorpseId=1, MapId=7, Active=true, Balance=300 },
+                new LedgerValues { Key="remains:2", SourceKey="remains:human", Label="Bob (remains)", CorpseId=2, MapId=7, Active=true, Balance=100 },
+                new LedgerValues { Key="remains:3", SourceKey="remains:human", Label="Cid (remains)", CorpseId=3, MapId=7, Active=false, Balance=200, EndDay=0, DecayDuration=10 } };
+            var roots = MeterTree.Build(MeterGrouping.Build(bodies,7), Array.Empty<OrganStockValues>(), 1);
+            var human = MeterTree.All(roots).First(n=>n.Key.EndsWith(":human"));
+            Require(string.Join(",", human.Children.Select(n=>n.Credit)) == "100,200,300", "Bodies not sorted by deterrence");
+        });
+        Check("hazard tooltips compare raw exposure and rate with what counts", () =>
+        {
+            var heat = new LedgerValues { Key="climate:heat:7", SourceKey="climate:heat", Label="Extreme outdoor heat", MapId=7, Active=true,
+                Balance=3000, Exposure=6000, LastRawRate=2000, DailyGain=500 };
+            var roots = MeterTree.Build(MeterGrouping.Build(new[]{heat},7), Array.Empty<OrganStockValues>(), 1);
+            var tip = MeterTree.All(roots).First(n=>n.Key=="climate:heat:7").Tip;
+            Require(tip.Contains("6,000") && tip.Contains("3,000") && tip.Contains("50%"), "Exposure comparison missing: " + tip);
+            Require(tip.Contains("500/day") && tip.Contains("2,000/day") && tip.Contains("25%"), "Rate comparison missing: " + tip);
+            Require(MeterTree.All(roots).First(n=>n.Key=="hazards").Tip.Contains("6,000"), "Hazards total lacks the comparison");
         });
         Check("meter expansion shows contributors without changing credit or fades", () =>
         {
@@ -578,7 +608,7 @@ internal static class Program
                 new LedgerValues { Key="organs:1",SourceKey="organs:local",MapId=1,Active=true,Balance=750 }};
             var stock=new[] {new OrganStockValues { Key="item:4",Label="Lung",TargetId=44,Credit=750,MarketValue=1000,Count=1 }};
             var roots=MeterTree.Build(MeterGrouping.Build(values,1),stock,0);
-            Require(MeterTree.All(roots).Any(n=>n.TargetId==33 && n.State=="Buried"),"Buried-body target missing");
+            Require(MeterTree.All(roots).Any(n=>n.TargetId==33 && n.Status=="Buried"),"Buried-body target missing");
             Require(MeterTree.All(roots).Any(n=>n.TargetId==44),"Organ target missing");
             Require(roots.Count==3 && roots[2].Label=="Hazards","Main vocabulary groups missing");
         });
@@ -590,7 +620,7 @@ internal static class Program
             Equal(40000, SourceMath.AdjustedThreatWealth(100000,20000,true,SourceMath.BiomeMultiplier(0.25,0.5,true)));
             Equal(0, SourceMath.AdjustedThreatWealth(100000,200000,true,0.5));
         });
-        Check("Misc surface correction remains independent of both formula switches", () =>
+        Check("Options surface correction remains independent of both formula switches", () =>
         {
             float gameWealth = CreditMath.EffectiveWealth(100000, SourceMath.SurfaceDiscount(10000,0));
             Equal(90000, SourceMath.AdjustedThreatWealth(gameWealth,20000,false,1));
@@ -635,6 +665,34 @@ internal static class Program
             Require(!IsLandChainEnclosed(3, true), "Partial-world boundary treated as water");
             Require(IslandLandmass.FindEnclosed(-1, tile => tile == -1, tile => false, (tile, neighbors) => { }) == null,
                 "Water tile treated as an island");
+        });
+        Check("remains stock follows the hazard curve and ignores rate timing", () =>
+        {
+            Equal(20000 * Math.Log(1.25), new HazardGrowth(false, 20000, 10, 1).Stock(5000), 0.001);
+            Equal(20000 * Math.Log(4), new HazardGrowth(true, 20000, 10, 1).Stock(60000), 0.001);
+            Equal(5000, new HazardGrowth(false, 20000, 10, 0).Stock(5000), 0.000001);
+            Equal(0, new HazardGrowth(false, 20000, 10, 1).Stock(0));
+            var growth = new HazardGrowth(false, 20000, 10, 0.5);
+            Require(growth.Stock(40000) < 2 * growth.Stock(20000), "Remains stock should grow with diminishing returns");
+        });
+        Check("threat ratio, skip chance, arrival rate and retreat point stay within their ranges", () =>
+        {
+            Equal(0.5, SourceMath.ThreatRatio(5000, 10000));
+            Equal(1, SourceMath.ThreatRatio(5000, 0));
+            Equal(0, SourceMath.ThreatRatio(-1, 10000));
+            Equal(1, SourceMath.ThreatRatio(20000, 10000));
+            Equal(0.25, SourceMath.SkipChance(0.5, 1, 2));
+            Equal(0.125, SourceMath.SkipChance(0.5, 0.5, 2));
+            Equal(0, SourceMath.SkipChance(1, 1, 2));
+            Equal(1, SourceMath.SkipChance(0, 1, 2));
+            Equal(0, SourceMath.SkipChance(0.2, 0, 2));
+            Equal(0.75, SourceMath.RateFactor(0.5, 1, 2));
+            Equal(1, SourceMath.RateFactor(1, 1, 2));
+            Equal(0.5, SourceMath.RateFactor(0, 0.5, 2));
+            Equal(1, SourceMath.RateFactor(0.2, 0, 2));
+            Equal(0.375, SourceMath.RetreatPoint(0.5, 0.5, 0.5, 1));
+            Equal(0.5, SourceMath.RetreatPoint(0.5, 1, 1, 2));
+            Equal(0, SourceMath.RetreatPoint(0.5, 0, 1, 2));
         });
         Console.WriteLine("All " + passed + " checks passed.");
     }

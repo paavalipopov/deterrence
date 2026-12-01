@@ -1,5 +1,8 @@
 param([Parameter(Mandatory)][string]$TestGame,[Parameter(Mandatory)][string]$Profile,[string]$AdaptiveStorageMod,[switch]$Ideology,[string]$LegacySave,[string]$HarmonyPath = (Join-Path $TestGame 'Mods\Harmony\1.6\Assemblies\0Harmony.dll'))
 $ErrorActionPreference='Stop'
+# Fall back to Harmony under its Workshop ID, as packed for the test bed.
+$workshopHarmony=Join-Path $TestGame 'Mods\2009463077\1.6\Assemblies\0Harmony.dll'
+if (!(Test-Path -LiteralPath $HarmonyPath) -and (Test-Path -LiteralPath $workshopHarmony)) {$HarmonyPath=$workshopHarmony}
 $project=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $testBin=Join-Path $TestGame 'Mods\DeterrenceStorageTest'
 $about=Join-Path $testBin 'About'
@@ -36,7 +39,7 @@ if ($AdaptiveStorageMod) {
     Copy-Item -LiteralPath (Join-Path $project 'Tests\AdaptiveStorageFixture.xml') -Destination $defs -Force
     $extra+='<li>adaptive.storage.framework</li>'
 }
-("<ModsConfigData><version>1.6.4871 rev590</version><activeMods><li>brrainz.harmony</li><li>ludeon.rimworld</li>$extra<li>pavel.deterrence</li><li>local.deterrencestoragetest</li></activeMods><knownExpansions/></ModsConfigData>")|Set-Content (Join-Path $config 'ModsConfig.xml')
+("<ModsConfigData><version>1.6.4871 rev590</version><activeMods><li>brrainz.harmony</li><li>ludeon.rimworld</li>$extra<li>dog.deterrence</li><li>local.deterrencestoragetest</li></activeMods><knownExpansions/></ModsConfigData>")|Set-Content (Join-Path $config 'ModsConfig.xml')
 $cloneMod=Join-Path $TestGame 'Mods\Deterrence'
 foreach($name in 'Assemblies\Deterrence.dll','About\About.xml'){Copy-Item -LiteralPath (Join-Path $project $name) -Destination (Join-Path $cloneMod $name) -Force}
 $managed=Join-Path $TestGame 'RimWorldWin64_Data\Managed'

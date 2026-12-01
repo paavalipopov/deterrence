@@ -1,13 +1,13 @@
 """Render settings and meter equations with a common canvas and baseline."""
 
-import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 
 OUTPUT = Path(__file__).resolve().parents[1] / "Textures/UI/Deterrence/Equations"
-FONTS = Path(os.environ["WINDIR"]) / "Fonts"
+# Open fonts kept outside the mod folder, so every platform renders the same equations.
+FONTS = Path(__file__).resolve().parents[2] / "Fonts"
 SCALE = 8
 OUTPUT_SCALE = 4  # Neutral coverage master; the game integrates it at the final pixel size.
 HEIGHT = 32
@@ -15,11 +15,12 @@ BASELINE = 22
 
 
 def font(size, italic=False):
-    return ImageFont.truetype(FONTS / ("segoeuii.ttf" if italic else "segoeui.ttf"), size * SCALE)
+    return ImageFont.truetype(FONTS / ("OpenSans-Italic[wdth,wght].ttf" if italic else "OpenSans[wdth,wght].ttf"), size * SCALE)
 
 
 NORMAL = font(15)
-SYMBOL = ImageFont.truetype(FONTS / "seguisym.ttf", 15 * SCALE)
+# Open Sans lacks the proportionality sign.
+SYMBOL = ImageFont.truetype(FONTS / "DejaVuSans.ttf", 15 * SCALE)
 VARIABLE = font(15, italic=True)
 FRACTION = font(12, italic=True)
 POWER = font(10)
@@ -237,8 +238,39 @@ def terrain_and_colony():
     equation.save("ColonyFactor")
 
 
+def reduced(equation):
+    """Draw the shared reduction (1 − s (1 − r)^p)."""
+    equation.text("(1 − ")
+    equation.text("s", VARIABLE)
+    equation.text(" (1 − ")
+    equation.text("r", VARIABLE)
+    equation.text(")")
+    equation.text("p", POWER_VARIABLE, baseline=12)
+    equation.x += 2 * SCALE
+    equation.text(")")
+
+
+def options():
+    equation = Equation()
+    equation.text("r", VARIABLE)
+    equation.text(" = ")
+    equation.fraction("Threat", "Base")
+    equation.save("ThreatRatio")
+
+    equation = Equation()
+    equation.text("Rate = vanilla rate × ")
+    reduced(equation)
+    equation.save("ArrivalRate")
+
+    equation = Equation()
+    equation.text("Retreat threshold = vanilla threshold × ")
+    reduced(equation)
+    equation.save("RetreatPoint")
+
+
 if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    options()
     for option in (False, True):
         growth(option)
         fade(option)
@@ -267,10 +299,16 @@ if __name__ == "__main__":
         "Death": "Gain = combat power × weight × colony factor",
         "Gear": "Gain = (power × weight + gear × share) × colony factor",
         "Act": "Gain = amount × colony factor",
+        "RaidWiped": "Gain = multiple × raid's death gains",
         "Daily": "Daily rate = rate × exposure × colony factor",
         "Stock": "Deterrence = stock value × multiplier",
+        "Defenses": "Deterrence = defense value × multiplier",
         "Surface": "Surface contribution = counted value × multiplier",
     }.items():
         equation = Equation()
         equation.text(formula)
         equation.save(name)
+        if " × colony factor" in formula:
+            equation = Equation()
+            equation.text(formula.replace(" × colony factor", ""))
+            equation.save(name + "Fixed")

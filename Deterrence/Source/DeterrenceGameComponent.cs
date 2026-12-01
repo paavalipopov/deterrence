@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using Verse;
+using Verse.AI.Group;
 
 namespace Deterrence
 {
@@ -34,7 +35,12 @@ namespace Deterrence
         internal double SurfaceDiscountFor(Map map, float multiplier) => SourceMath.SurfaceDiscount(
             surfaceWealth.TryGetValue(map.uniqueID, out var value) ? value : 0, multiplier);
         public IEnumerable<OrganStockValues> OrganStockFor(int mapId) => globalLedger.OrganStockFor(mapId);
+        // Tagged prisoner organs anywhere in the game. Each map sample keeps the ones it holds.
+        private readonly HashSet<Thing> trackedOrgans = new HashSet<Thing>();
+        internal void TrackOrgan(Thing thing) { if (thing != null && !thing.Destroyed) trackedOrgans.Add(thing); }
         private List<int> creditedDeaths = new List<int>();
+        private List<RaidRecord> raids = new List<RaidRecord>();
+        private readonly Dictionary<int, RaidRecord> raidByMember = new Dictionary<int, RaidRecord>();
         private readonly HashSet<int> deathIds = new HashSet<int>();
 
         public DeterrenceGameComponent(Game game) { }
@@ -43,6 +49,15 @@ namespace Deterrence
         public IEnumerable<WealthSample> HistoryFor(Map map) => wealthHistory.Where(s => s.MapId == map.uniqueID);
 
         public double CreditFor(Map map) => globalLedger.CreditFor(map);
+
+        // Credit seen by a faction profile, with that faction's own dead weighted when the setting applies.
+        internal double CreditFor(Map map, ResolvedFaction profile, Faction faction)
+        {
+            var ledger = profile?.Ledger ?? globalLedger;
+            var settings = profile?.Settings ?? DeterrenceMod.Settings;
+            return faction == null ? ledger.CreditFor(map)
+                : ledger.CreditFor(map, faction.loadID, DeterrenceMod.Settings.OwnDeadWeight, settings.RemainsGrowth);
+        }
 
         internal ResolvedFaction FactionSettingsFor(string factionKey)
         {
@@ -78,6 +93,7 @@ namespace Deterrence
             Scribe_Collections.Look(ref gearSnapshots, "antiwealthGearSnapshots", LookMode.Deep);
             Scribe_Collections.Look(ref wealthHistory, "antiwealthWealthHistory", LookMode.Deep);
             Scribe_Collections.Look(ref creditedDeaths, "antiwealthCreditedDeaths", LookMode.Value);
+            Scribe_Collections.Look(ref raids, "deterrenceRaids", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 factionLedgers = factionLedgers ?? new List<DeterrenceLedger>();
@@ -97,14 +113,30 @@ namespace Deterrence
                 deathIds.Clear();
                 creditedDeaths = creditedDeaths ?? new List<int>();
                 foreach (int id in creditedDeaths) deathIds.Add(id);
+                raids = raids ?? new List<RaidRecord>();
+                IndexRaids();
                 HistoryRevision++;
             }
         }
 
         public override void FinalizeInit()
         {
+            FindTaggedOrgans();
             // Loading a save never awards extra time or resets an existing recovery curve.
             Refresh(true);
+        }
+
+        // Scan once after loading. Harvests, splits and spawns register later organs.
+        private void FindTaggedOrgans()
+        {
+            var found = new List<Thing>();
+            foreach (var map in Find.Maps)
+                ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.HaulableEver),
+                    found, false, holder => true, true);
+            foreach (var caravan in Find.WorldObjects.Caravans)
+                found.AddRange(RimWorld.Planet.CaravanInventoryUtility.AllInventoryItems(caravan));
+            foreach (var thing in found)
+                if (thing.TryGetComp<CompPrisonerOrgan>()?.HarvestedLocallyFromPrisoner == true) TrackOrgan(thing);
         }
 
         public override void GameComponentTick()
@@ -122,8 +154,9 @@ namespace Deterrence
                 var settings = DeterrenceMod.Settings;
                 settings.Sanitize();
                 double day = Now;
+                trackedOrgans.RemoveWhere(thing => thing.Destroyed);
                 var samples = Find.Maps.Where(map => map.IsPlayerHome && !map.Disposed && !map.IsPocketMap)
-                    .Select(map => new MapDeterrenceSources(map)).ToArray();
+                    .Select(map => new MapDeterrenceSources(map, trackedOrgans)).ToArray();
                 globalLedger.BeginSample(day);
                 foreach (var sample in samples) globalLedger.ObserveMap(sample, day, settings);
                 globalLedger.FinishSample(day, settings);
@@ -233,11 +266,26 @@ namespace Deterrence
         {
             if (pawn == null || pawn.Faction == Faction.OfPlayer) return false;
             if (pawn.Faction != null && pawn.Faction.HostileTo(Faction.OfPlayer)) return true;
-            if (!pawn.RaceProps.Animal) return false;
+            // Only wild animals count through madness or scaria.
+            if (!pawn.RaceProps.Animal || pawn.Faction != null) return false;
             string mental = pawn.MentalStateDef?.defName;
             if (mental == "Manhunter" || mental == "ManhunterPermanent") return true;
             return pawn.health.hediffSet.hediffs.Any(h => h.def.defName == "Scaria");
         }
+
+        // A body counts if the Warnings meter already holds it or would admit it, as on the next refresh.
+        internal static bool CountsAsRemains(Corpse corpse)
+        {
+            var pawn = corpse?.InnerPawn;
+            if (pawn == null) return false;
+            var component = Current.Game?.GetComponent<DeterrenceGameComponent>();
+            return component?.globalLedger.TracksBody(pawn.thingIDNumber, corpse.thingIDNumber) == true || EligibleRemains(pawn);
+        }
+
+        // Unrecorded bodies, such as those from before the mod was enabled, use status at death.
+        // Older humanlike bodies infer that status from current relations when first observed.
+        internal static bool EligibleRemains(Pawn pawn)
+            => pawn.RaceProps.Humanlike ? BurialRecord.ForCorpse(pawn).Status == BurialStatus.Hostile : Eligible(pawn);
 
         private bool RecordAct(Map map, string note, string sourceKey, Func<DeterrenceSettings, double> amountFor,
             out double globalAmount)
@@ -267,6 +315,13 @@ namespace Deterrence
             return globalAmount;
         }
 
+        // Victories away from home credit every colony.
+        internal void RegisterVictoryAbroad(string note, string sourceKey)
+        {
+            foreach (var map in Find.Maps.Where(map => map.IsPlayerHome).ToList())
+                RecordFixedAct(map, note, sourceKey, out _);
+        }
+
         internal void RegisterSurgery(Pawn pawn, Map map, string sourceKey)
         {
             if (pawn == null || map == null || sourceKey == null) return;
@@ -286,6 +341,54 @@ namespace Deterrence
         }
 
         // Eligibility and original gear are captured before death clears mental/guest state.
+        // Follow hostile groups on colony maps until every member is beaten or one gets away.
+        internal void NotifyRaiderLost(Lord lord, Map map, Pawn pawn, PawnLostCondition condition)
+        {
+            if (lord?.faction == null || pawn == null || map == null || !map.IsPlayerHome || !lord.faction.HostileTo(Faction.OfPlayer)) return;
+            var raid = raids.Find(r => r.LordId == lord.loadID);
+            if (raid == null)
+            {
+                raids.RemoveAll(r => Now - r.Day > 30);
+                IndexRaids();
+                raid = new RaidRecord { LordId = lord.loadID, MapId = map.uniqueID, FactionName = lord.faction.Name, Day = Now };
+                raids.Add(raid);
+            }
+            if (!raid.Members.Contains(pawn.thingIDNumber)) raid.Members.Add(pawn.thingIDNumber);
+            raidByMember[pawn.thingIDNumber] = raid;
+            if (!RaidRecord.Beaten(condition)) raid.Escaped = true;
+
+            // The last member is gone and nobody escaped: reward the deaths so far.
+            if (lord.ownedPawns.Count > 0 || raid.Escaped || raid.Wiped) return;
+            raid.Wiped = true;
+            AwardWipedRaid(map, raid, raid.Gains);
+        }
+
+        // Deaths of a wiped raid's downed members, after it ended, add their share too.
+        private void NoteRaidDeath(Pawn pawn, Map map, double gain)
+        {
+            if (gain <= 0 || !raidByMember.TryGetValue(pawn.thingIDNumber, out var raid)) return;
+            raid.Gains += gain;
+            if (raid.Wiped) AwardWipedRaid(map, raid, gain);
+        }
+
+        private void AwardWipedRaid(Map map, RaidRecord raid, double gains)
+        {
+            if (gains <= 0) return;
+            RecordAct(map, "Raid wiped out: " + raid.FactionName, "bump:raidWiped", settings =>
+            {
+                var rule = settings.Rule("bump:raidWiped", 0.5f);
+                return rule.Enabled ? gains * rule.BaseAmount : 0;
+            }, out _);
+        }
+
+        private void IndexRaids()
+        {
+            raids.RemoveAll(r => r == null);
+            raidByMember.Clear();
+            foreach (var raid in raids)
+                foreach (int member in raid.Members) raidByMember[member] = raid;
+        }
+
         internal void RegisterDeath(Pawn pawn, Map map, float combatPower, double gearValue, bool wasPrisoner)
         {
             if (pawn == null || !pawn.Dead || map == null || !map.IsPlayerHome) return;
@@ -296,10 +399,11 @@ namespace Deterrence
                 string sourceKey = "bump:" + kind;
                 if (RecordAct(map, "Hostile death: " + pawn.LabelShort, sourceKey, settings =>
                     SourceMath.DeathBump(combatPower, settings.Rule(sourceKey, settings.LegacyDefault(sourceKey)), population,
-                        pawn.RaceProps.Humanlike && settings.IncludeHumanGear ? gearValue : 0, settings.HumanGearFraction), out _))
+                        pawn.RaceProps.Humanlike && settings.IncludeHumanGear ? gearValue : 0, settings.HumanGearFraction), out double gain))
                 {
                     deathIds.Add(pawn.thingIDNumber);
                     creditedDeaths.Add(pawn.thingIDNumber);
+                    NoteRaidDeath(pawn, map, gain);
                 }
             }
             double day = Now;

@@ -89,9 +89,9 @@ namespace DeterrenceTests
                     var grave = (Building_Grave)map.listerThings.AllThings.First(t => t.thingIDNumber == graveId);
                     var zone = (Zone_Stockpile)map.zoneManager.AllZones.First(z => z.ID == stockpileId);
                     var rules = Rule(zone.GetStoreSettings());
-                    Check((int)Get(rules,"Status") == 2 && (int)Get(rules,"Diplomacy") == 1
+                    Check((int)Get(rules,"Status") == 2
                         && ((Dictionary<int,string>)Get(rules,"Factions")).ContainsKey(body.InnerPawn.Faction.loadID),
-                        "all three restrictions survive a game save and reload");
+                        "status and faction restrictions survive a game save and reload");
                     Check(zone.Accepts(body) && !grave.Accepts(body) && Record(body.InnerPawn) != null
                         && Get(Record(body.InnerPawn),"Status").ToString() == "Neutral", "independent grave rules and individual record survive reload");
                     var legacy = (Corpse)map.listerThings.AllThings.First(t => t.thingIDNumber == legacyId);
@@ -164,7 +164,7 @@ namespace DeterrenceTests
                 Check(AccessTools.Method(menu,"Owner").Invoke(null,new object[]{new ThingFilter()}) == null,
                     "non-storage filters are excluded");
                 Check(((string[])AccessTools.Field(menu,"Titles").GetValue(null)).SequenceEqual(new[]{
-                    "Allowed status at death","Allowed faction status","Allowed factions"}),"exact branch names and order");
+                    "Counts toward deterrence","Allowed status at death","Allowed factions"}),"exact branch names and order");
                 var search = new QuickSearchFilter { Text = "Allowed status at death" };
                 var tree = new Listing_TreeThingFilter(settings.filter,zoneStorage.GetParentStoreSettings()?.filter,null,null,null,search);
                 var matches = AccessTools.Method(typeof(Listing_TreeThingFilter),"ThisOrDescendantsVisibleAndMatchesSearch");
@@ -173,7 +173,6 @@ namespace DeterrenceTests
                 Field(zoneRules,"Status",0);
                 Check(!StoreUtility.IsValidStorageFor(cells[4],map,corpse) && !zoneStorage.Accepts(corpse),"None blocks the stockpile destination");
                 Field(zoneRules,"Status",2);
-                Field(zoneRules,"Diplomacy",1);
                 Field(zoneRules,"Factions",new Dictionary<int,string>{{enemy.loadID,enemy.Name}});
                 Check(zoneStorage.Accepts(corpse), "stockpile accepts neutral individual from selected hostile faction");
                 Check(!zoneStorage.Accepts(raider.Corpse), "stockpile excludes hostile individual of the same faction");
@@ -181,7 +180,7 @@ namespace DeterrenceTests
                 var relation = enemy.RelationWith(Faction.OfPlayer);
                 var original = relation.kind;
                 relation.kind = FactionRelationKind.Ally;
-                Check(!zoneStorage.Accepts(corpse) && Get(Record(pawn),"Status").ToString()=="Neutral","diplomacy changes without rewriting status");
+                Check(zoneStorage.Accepts(corpse) && Get(Record(pawn),"Status").ToString()=="Neutral","faction relations change neither acceptance nor status");
                 relation.kind = original;
                 StorageSettingsClipboard.Copy(settings);
                 StorageSettingsClipboard.PasteInto(graveBuilding.GetStoreSettings());
@@ -267,8 +266,6 @@ namespace DeterrenceTests
                 var factionlessRules=Rule(sarcophagus.GetStoreSettings());
                 Field(factionlessRules,"Factions",new Dictionary<int,string>{{-1,"Factionless"}});
                 Check(sarcophagus.Accepts(outsider.Corpse) && !sarcophagus.Accepts(corpse),"factionless is selectable independently");
-                Field(factionlessRules,"Diplomacy",2);
-                Check(!sarcophagus.Accepts(outsider.Corpse),"factionless does not satisfy neutral diplomacy");
                 var downed = PawnGenerator.GeneratePawn(PawnKindDefOf.Villager,enemy);
                 GenSpawn.Spawn(downed,cells[11],map);
                 LordMaker.MakeNewLord(enemy,new LordJob_AssaultColony(enemy),map,new[]{downed});

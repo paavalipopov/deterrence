@@ -16,6 +16,14 @@ namespace Deterrence
             var global = new XElement("Global", WriteValues(FactionOverride.Capture(snapshot)));
             global.Add(new XElement("FactionOverridesEnabled", snapshot.FactionOverridesEnabled),
                 new XElement("ShowAdvancedColonyScaling", snapshot.ShowAdvancedColonyScaling),
+                new XElement("AdjustQuests", snapshot.AdjustQuests),
+                new XElement("ArrivalFrequency", snapshot.ArrivalFrequency),
+                new XElement("RaidSkipStrength", snapshot.RaidSkipStrength),
+                new XElement("VisitorSkipStrength", snapshot.VisitorSkipStrength),
+                new XElement("SkipExponent", snapshot.SkipExponent),
+                new XElement("RaiderRetreat", snapshot.RaiderRetreat),
+                new XElement("RetreatStrength", snapshot.RetreatStrength),
+                new XElement("OwnDeadWeight", snapshot.OwnDeadWeight),
                 new XElement("CorpsePerCombatPower", snapshot.CorpsePerCombatPower),
                 new XElement("FalloutPerDay", snapshot.FalloutPerDay),
                 new XElement("TemperaturePerDay", snapshot.TemperaturePerDay));
@@ -40,6 +48,14 @@ namespace Deterrence
                 {
                     snapshot.FactionOverridesEnabled = ReadOptional(global, "FactionOverridesEnabled", 0) != 0;
                     snapshot.ShowAdvancedColonyScaling = ReadOptional(global, "ShowAdvancedColonyScaling", 0) != 0;
+                    snapshot.AdjustQuests = ReadOptional(global, "AdjustQuests", 1) != 0;
+                    snapshot.ArrivalFrequency = ReadOptional(global, "ArrivalFrequency", snapshot.ArrivalFrequency ? 1 : 0) != 0;
+                    snapshot.RaidSkipStrength = ReadOptional(global, "RaidSkipStrength", snapshot.RaidSkipStrength);
+                    snapshot.VisitorSkipStrength = ReadOptional(global, "VisitorSkipStrength", snapshot.VisitorSkipStrength);
+                    snapshot.SkipExponent = ReadOptional(global, "SkipExponent", snapshot.SkipExponent);
+                    snapshot.RaiderRetreat = ReadOptional(global, "RaiderRetreat", snapshot.RaiderRetreat ? 1 : 0) != 0;
+                    snapshot.RetreatStrength = ReadOptional(global, "RetreatStrength", snapshot.RetreatStrength);
+                    snapshot.OwnDeadWeight = ReadOptional(global, "OwnDeadWeight", snapshot.OwnDeadWeight);
                     snapshot.CorpsePerCombatPower = ReadOptional(global, "CorpsePerCombatPower", snapshot.CorpsePerCombatPower);
                     snapshot.FalloutPerDay = ReadOptional(global, "FalloutPerDay", snapshot.FalloutPerDay);
                     snapshot.TemperaturePerDay = ReadOptional(global, "TemperaturePerDay", snapshot.TemperaturePerDay);

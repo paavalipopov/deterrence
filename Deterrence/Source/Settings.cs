@@ -13,6 +13,16 @@ namespace Deterrence
         public bool Corpses = true;
         public bool Conditions = true;
         public bool Reputation = true;
+        // Quests and quest sites read world threat wealth; this decides whether the formula applies there.
+        public bool AdjustQuests = true;
+        // Arrival frequency and raider retreat. Both are global and on by default.
+        public bool ArrivalFrequency = true;
+        public float RaidSkipStrength = 0.5f;
+        public float VisitorSkipStrength = 0.5f;
+        public float SkipExponent = 2;
+        public bool RaiderRetreat = true;
+        public float RetreatStrength = 0.5f;
+        public float OwnDeadWeight = 1;
         public float RecoveryExponent = 0.5f;
         public bool FadeByHistory;
         public float FadeReferenceArea = 20000;
@@ -34,11 +44,13 @@ namespace Deterrence
         public float GrowthShape = 1;
         public float SlowdownDays = 10;
         internal HazardGrowth Growth => new HazardGrowth(GrowthByRate, SlowdownScale, SlowdownDays, GrowthShape);
+        // Remains are a stock, so they always use the exposure-scale form of the hazard curve.
+        internal HazardGrowth RemainsGrowth => new HazardGrowth(false, SlowdownScale, SlowdownDays, GrowthShape);
         internal double FadeDuration(double balance, double area, bool hazard)
             => CreditMath.Duration(hazard && FadeByHistory ? area : balance, RecoveryDays,
                 hazard && FadeByHistory ? FadeReferenceArea : RecoveryReference, RecoveryExponent);
         public float SlowdownScale = 20000;
-        public float RecoveryDays = 10;
+        public float RecoveryDays = 14;
         public float RecoveryReference = 10000;
         public float CorpsePerCombatPower = 5;
         public float FalloutPerDay = 4000;
@@ -83,6 +95,14 @@ namespace Deterrence
             FalloutPerDay = copy.FalloutPerDay;
             TemperaturePerDay = copy.TemperaturePerDay;
             ShowAdvancedColonyScaling = copy.ShowAdvancedColonyScaling;
+            AdjustQuests = copy.AdjustQuests;
+            ArrivalFrequency = copy.ArrivalFrequency;
+            RaidSkipStrength = copy.RaidSkipStrength;
+            VisitorSkipStrength = copy.VisitorSkipStrength;
+            SkipExponent = copy.SkipExponent;
+            RaiderRetreat = copy.RaiderRetreat;
+            RetreatStrength = copy.RetreatStrength;
+            OwnDeadWeight = copy.OwnDeadWeight;
             FactionOverridesEnabled = copy.FactionOverridesEnabled;
             FactionOverrides = copy.FactionOverrides;
             Rules = copy.Rules;
@@ -128,6 +148,7 @@ namespace Deterrence
             Rule("remains:mech", CorpsePerCombatPower);
             Rule("remains:animal", 1);
             Rule("organs:local", 0.75f);
+            Rule("defenses:local", 1);
             Rule("pollution:ground", 4000);
             Rule("infestation:hives", 2000);
             Rule("climate:heat", DefaultTemperatureRate);
@@ -139,7 +160,10 @@ namespace Deterrence
             Rule("bump:failedSurgery", 333);
             Rule("bump:amputation", 500);
             Rule("bump:execution", 2000);
-            Rule("bump:ritual", 5000);
+            Rule("bump:ritual", 20000);
+            Rule("bump:raidWiped", 0.5f);
+            Rule("bump:baseDestroyed", 10000);
+            Rule("bump:siteCleared", 5000);
             foreach (var key in ruleIndex.Keys.Where(key => !RuleGrouping.IsSupported(key)).ToArray()) ruleIndex.Remove(key);
             Rules.RemoveAll(r => !RuleGrouping.IsSupported(r.Key));
         }
@@ -179,8 +203,12 @@ namespace Deterrence
                 case "bump:failedSurgery": return 333;
                 case "bump:amputation": return 500;
                 case "bump:execution": return 2000;
-                case "bump:ritual": return 5000;
+                case "bump:ritual": return 20000;
+                case "bump:raidWiped": return 0.5f;
+                case "bump:baseDestroyed": return 10000;
+                case "bump:siteCleared": return 5000;
                 case "organs:local": return 0.75f;
+                case "defenses:local": return 1;
                 case "remains:animal": return 1;
                 default:
                     if (key.StartsWith("remains:", StringComparison.Ordinal)) return CorpsePerCombatPower;
@@ -208,6 +236,14 @@ namespace Deterrence
             Scribe_Values.Look(ref Corpses, "corpses", true);
             Scribe_Values.Look(ref Conditions, "conditions", true);
             Scribe_Values.Look(ref Reputation, "reputation", true);
+            Scribe_Values.Look(ref AdjustQuests, "adjustQuests", true);
+            Scribe_Values.Look(ref ArrivalFrequency, "arrivalFrequency", true);
+            Scribe_Values.Look(ref RaidSkipStrength, "raidSkipStrength", 0.5f);
+            Scribe_Values.Look(ref VisitorSkipStrength, "visitorSkipStrength", 0.5f);
+            Scribe_Values.Look(ref SkipExponent, "skipExponent", 2);
+            Scribe_Values.Look(ref RaiderRetreat, "raiderRetreat", true);
+            Scribe_Values.Look(ref RetreatStrength, "retreatStrength", 0.5f);
+            Scribe_Values.Look(ref OwnDeadWeight, "ownDeadWeight", 1);
             Scribe_Values.Look(ref FadeByHistory, "fadeByHistory");
             Scribe_Values.Look(ref FadeReferenceArea, "fadeReferenceArea", 20000);
             Scribe_Values.Look(ref RecoveryExponent, "recoveryExponent", 0.5f);
@@ -230,7 +266,7 @@ namespace Deterrence
             Scribe_Values.Look(ref GrowthByRate, "growthByRate");
             Scribe_Values.Look(ref SlowdownDays, "slowdownDays", 10);
             Scribe_Values.Look(ref SlowdownScale, "slowdownScale", 20000);
-            Scribe_Values.Look(ref RecoveryDays, "recoveryDays", 10);
+            Scribe_Values.Look(ref RecoveryDays, "recoveryDays", 14);
             Scribe_Values.Look(ref RecoveryReference, "recoveryReference", 10000);
             Scribe_Values.Look(ref CorpsePerCombatPower, "corpsePerCombatPower", 10);
             Scribe_Values.Look(ref FalloutPerDay, "falloutPerDay", 4000);
@@ -281,7 +317,7 @@ namespace Deterrence
         public void Sanitize()
         {
             SlowdownScale = Mathf.Clamp((float)CreditMath.Positive(SlowdownScale, 20000), 100, 1000000);
-            RecoveryDays = Mathf.Clamp((float)CreditMath.Positive(RecoveryDays, 10), 1, 60);
+            RecoveryDays = Mathf.Clamp((float)CreditMath.Positive(RecoveryDays, 14), 1, 60);
             RecoveryReference = Mathf.Clamp((float)CreditMath.Positive(RecoveryReference, 10000), 100, 1000000);
             CorpsePerCombatPower = ClampRate(CorpsePerCombatPower, 100);
             FalloutPerDay = ClampRate(FalloutPerDay);
@@ -298,11 +334,16 @@ namespace Deterrence
             GrowthShape = Mathf.Clamp01((float)CreditMath.Positive(GrowthShape, 1));
             SlowdownDays = Mathf.Clamp((float)CreditMath.Positive(SlowdownDays, 10), 0.1f, 120);
             FadeReferenceArea = Mathf.Clamp((float)CreditMath.Positive(FadeReferenceArea, 20000), 100, 1000000);
+            RaidSkipStrength = Mathf.Clamp01((float)CreditMath.Positive(RaidSkipStrength));
+            VisitorSkipStrength = Mathf.Clamp01((float)CreditMath.Positive(VisitorSkipStrength));
+            SkipExponent = Mathf.Clamp((float)CreditMath.Positive(SkipExponent, 2), 0.25f, 4);
+            RetreatStrength = Mathf.Clamp01((float)CreditMath.Positive(RetreatStrength));
+            OwnDeadWeight = Mathf.Clamp((float)CreditMath.Positive(OwnDeadWeight, 1), 1, 5);
             EnsureBuiltins();
             foreach (var rule in Rules)
             {
                 rule.SanitizeValues();
-                if (rule.Key == "organs:local")
+                if (rule.Key == "organs:local" || rule.Key == "defenses:local" || rule.Key == "bump:raidWiped")
                 {
                     rule.BaseAmount = Mathf.Clamp(rule.BaseAmount, 0, 5);
                     rule.PopulationExponent = 0;

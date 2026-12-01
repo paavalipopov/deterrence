@@ -56,7 +56,7 @@ namespace Deterrence
                 + "     Threat: " + Money(map.PlayerWealthForStoryteller));
             string notice = Find.Storyteller.difficulty.fixedWealthMode ? "Wealth-independent mode: deterrence is tracked only."
                 : !map.IsPlayerHome || map.IsPocketMap ? "Adjustments apply on home maps."
-                : !DeterrenceMod.Settings.Enabled ? "Deterrence subtraction is off. Terrain and Misc settings still apply."
+                : !DeterrenceMod.Settings.Enabled ? "Deterrence subtraction is off. Terrain and Options settings still apply."
                 : "Population and other threat factors still apply.";
             double factor = SourceMath.BiomeMultiplier(map.Biome.settlementSelectionWeight,
                 settings.BiomeExponent, settings.BiomeWealthScaling && applies);
@@ -96,7 +96,7 @@ namespace Deterrence
             if (rowsDirty) { visibleRows = MeterTree.Visible(nodes, expanded); rowsDirty = false; }
             var rows = visibleRows;
             float width = inRect.width - 20;
-            DrawRow(new Rect(0, tableTop, width, 28), "Meter", "State", "Deterrence", "Change", 0);
+            DrawRow(new Rect(0, tableTop, width, 28), "Meter", "Deterrence", "Status", 0);
             Widgets.DrawLineHorizontal(0, tableTop + 29, width);
             Rect outer = new Rect(0, tableTop + 36, inRect.width, Math.Max(0, inRect.height - tableTop - 78));
             Rect view = new Rect(0, 0, width, Math.Max(outer.height, rows.Count * 40 + 8));
@@ -117,26 +117,22 @@ namespace Deterrence
                 if (node.Children.Count > 0 && Widgets.ButtonText(new Rect(row.x + indent + 3, row.y + 5, 24, 27),
                     expanded.Contains(node.Key) ? "-" : "+")) Toggle(node.Key);
                 var target = node.TargetId >= 0 ? ledger.TargetFor(node.TargetId) : null;
-                if (target != null && !target.Destroyed && target.MapHeld == map && target.SpawnedOrAnyParentSpawned)
+                Thing visibleTarget = target != null && !target.Destroyed && target.MapHeld == map && target.SpawnedOrAnyParentSpawned
+                    ? ThingOwnerUtility.GetFirstSpawnedParentThing(target) ?? target : null;
+                if (visibleTarget != null)
                 {
-                    var visibleTarget = ThingOwnerUtility.GetFirstSpawnedParentThing(target) ?? target;
-                    Rect jump = new Rect(row.xMax - 27, row.y + 6, 24, 24);
-                    TooltipHandler.TipRegion(jump, "Show on map");
-                    if (Widgets.ButtonImage(jump, TexButton.NextBig))
-                    {
-                        CameraJumper.TryJumpAndSelect(visibleTarget);
-                        Find.MainTabsRoot.SetCurrentTab(null);
-                    }
-                    if (Mouse.IsOver(jump) && Event.current.type == EventType.Repaint)
-                        GenDraw.DrawArrowPointingAt(visibleTarget.DrawPos);
+                    // Select the thing, or the grave or container holding it, and keep this window open.
+                    if (Find.Selector.IsSelected(visibleTarget)) Widgets.DrawHighlightSelected(row);
+                    if (Mouse.IsOver(row) && Event.current.type == EventType.Repaint) GenDraw.DrawArrowPointingAt(visibleTarget.DrawPos);
+                    if (Widgets.ButtonInvisible(row)) CameraJumper.TryJumpAndSelect(visibleTarget);
                 }
-                DrawRow(row, node.Label, node.State, Money(node.Credit), node.Change, indent + 31);
-                Rect labelHit = new Rect(row.x + indent + 30, row.y, Math.Max(0, row.width * 0.45f - indent - 30), row.height);
-                TooltipHandler.TipRegion(new Rect(row.x, row.y, row.width - 30, row.height), node.Label + "\n" + node.Tip);
+                DrawRow(row, node.Label, Money(node.Credit), node.Status, indent + 31);
+                Rect labelHit = new Rect(row.x + indent + 30, row.y, Math.Max(0, row.width * 0.5f - indent - 30), row.height);
+                TooltipHandler.TipRegion(row, node.Label + "\n" + node.Tip + (visibleTarget != null ? "\n\nClick to select it on the map." : ""));
                 if (node.Children.Count > 0 && Widgets.ButtonInvisible(labelHit)) Toggle(node.Key);
             }
             Widgets.EndScrollView();
-            Widgets.Label(new Rect(0, inRect.height - 29, inRect.width - 130, 28), "Expand a meter for its contributors. Updates hourly.");
+            Widgets.Label(new Rect(0, inRect.height - 29, inRect.width - 130, 28), "Expand a meter for its contributors. Click a body, organ or defense to select it. Updates hourly.");
             var branches = MeterTree.All(nodes).Where(n => n.Children.Count > 0).ToList();
             if (branches.Count > 0)
             {
@@ -152,15 +148,14 @@ namespace Deterrence
 
         private void Toggle(string key) { if (!expanded.Add(key)) expanded.Remove(key); rowsDirty = true; }
 
-        private static void DrawRow(Rect rect, string label, string state, string credit, string change, float indent)
+        private static void DrawRow(Rect rect, string label, string credit, string status, float indent)
         {
-            float first = rect.width * 0.45f, second = rect.width * 0.15f, third = rect.width * 0.17f;
+            float first = rect.width * 0.5f, second = rect.width * 0.17f;
             Text.Anchor = TextAnchor.MiddleLeft;
             Widgets.Label(new Rect(rect.x + indent + 4, rect.y, Math.Max(0, first - indent - 8), rect.height),
                 (label ?? "").Truncate(Math.Max(0, first - indent - 8)));
-            Widgets.Label(new Rect(rect.x + first, rect.y, second - 4, rect.height), state ?? "");
-            Widgets.Label(new Rect(rect.x + first + second, rect.y, third - 4, rect.height), credit ?? "");
-            Widgets.Label(new Rect(rect.x + first + second + third, rect.y, rect.width - first - second - third - 34, rect.height), change ?? "");
+            Widgets.Label(new Rect(rect.x + first, rect.y, second - 4, rect.height), credit ?? "");
+            Widgets.Label(new Rect(rect.x + first + second, rect.y, rect.width - first - second - 34, rect.height), status ?? "");
             Text.Anchor = TextAnchor.UpperLeft;
         }
 
