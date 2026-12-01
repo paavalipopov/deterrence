@@ -43,33 +43,12 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
 
 ## Current state
 
-- Branch `next-version` holds all work after 0.13.1 and is pushed. GitHub's `main` is still 0.13.1.
-- Committed on `next-version`:
-    - Per-class Harmony patching, status-at-death body discovery, wild-only maddened animals, Apply to quests, faster hourly scans.
-    - The Misc tab is renamed Options and holds colony size scaling, faction overrides, smoothed surfaces, quests, arrivals and raiders.
-    - Built-in Smart preset: waster pirates ignore pollution and toxic hazards, insects ignore remains and reputation, mechanoids ignore hazards.
-    - Faction profiles also size infestations (Insect) and mech clusters and crashed ship parts (Mechanoid).
-    - Kept bodies pass their total through the hazard growth curve. A removed body fades its marginal contribution.
-    - Turrets and traps count under Warnings: market value x 1 while they stand, ending when removed, like organ stock.
-    - Options define r = Threat / Base per arriving faction (profile plus Warnings > Weight of own dead). Wanderers use the colony's r.
-    - Deter outsider arrivals: rate = vanilla x (1 - s (1 - r)^p), with s for raids and s for traders and visitors, and a shared p.
-    - Raiders retreat sooner: retreat threshold = vanilla threshold x (1 - s (1 - r)^p), where the vanilla threshold is 40-70%.
-    - Victories abroad: a destroyed faction base or a cleared site with beaten enemies adds Reputation to every colony.
-    - Test-bed support in `Build.ps1` and `Tools`.
-- `Assemblies\Deterrence.dll` is current, and the Build workflow passes the unit and integration tests.
-- `Tools\Run-InGameChecks.ps1` passed all six in-game checks below on 2026-11-30: arrivals skip about half at full deterrence, raiders flee after 3.5 losses instead of 6.2, and victories register through the game's own defeat checks.
-- Not yet verified: the headless storage test.
-- In-game checks:
-    - Load the Smart preset, then spawn an infestation and a waster pirate raid in Dev mode. Their points should differ from Global.
-    - With Dev mode on and Deter outsider arrivals enabled, the log reports each skipped raid and arrival.
-    - With Raiders retreat sooner enabled and heavy deterrence, a raid should flee after fewer losses than usual.
-    - Harvest a prisoner organ, save and reload, and send it out and back with a caravan. It should keep counting.
-    - The surface discount should match the value before the precomputed floor table.
-    - Destroy a faction base and clear a quest outpost: every colony's Reputation gains once, and an enemy-free site gains nothing.
+- `main` holds 0.14.0. New work goes on `next-version`, which the Build workflow builds and tests.
+- 0.14.0 passed the unit, integration, headless storage and all six in-game checks (`Tools\Run-InGameChecks.ps1`, 2026-11-30).
+- Not yet on the Steam Workshop. After the first upload, commit `About\PublishedFileId.txt`; later uploads need it.
 - Open work:
     - Calibrate Warnings and Hazards defaults on their shared growth curve.
     - Decide whether small threats (single maddened animals) should use unadjusted points.
-    - When merging into `main`, trim this section.
 - The full design and its open questions are in `claude/next-version-plan.md`, in the Deterrence project on claude.ai.
 
 ## Game facts checked in 1.6.4871
