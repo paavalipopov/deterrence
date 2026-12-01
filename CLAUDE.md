@@ -45,7 +45,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
 
 - `main` holds 0.14.0. New work goes on `next-version`, which the Build workflow builds and tests.
 - 0.14.0 passed the unit, integration, headless storage and all six in-game checks (`Tools\Run-InGameChecks.ps1`, 2026-11-30).
-- Not yet on the Steam Workshop. After the first upload, commit `About\PublishedFileId.txt`; later uploads need it.
+- Published on the Steam Workshop as item 3849313613. `About\PublishedFileId.txt` holds the ID; later uploads need it.
 - Open work:
     - Calibrate Warnings and Hazards defaults on their shared growth curve.
     - Decide whether small threats (single maddened animals) should use unadjusted points.
