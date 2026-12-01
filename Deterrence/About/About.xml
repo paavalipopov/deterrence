@@ -14,13 +14,7 @@
   <url>https://github.com/paavalipopov/deterrence</url>
   <description>Would you raid a colony whose last attackers are buried outside the walls?
 
-Deterrence reduces the wealth used to size outside threats. Hostile remains, the colony's reputation, and environmental hazards can make a wealthy settlement face smaller raids. Buildings, goods, and trade prices keep their usual value.
+Deterrence lowers the wealth the storyteller uses to size threats when your colony looks dangerous to attack. Hostile bodies, even buried ones, and your turrets and traps count while they stay. Reputation builds from hostile deaths, prisoner treatment, and destroyed bases and sites abroad, then fades. Toxic fallout, hives, and extreme outdoor temperatures build up while they last and fade afterwards.
 
-Warnings count while they stay: hostile bodies, even after burial, and your turrets and traps. Reputation builds from hostile deaths, prisoner treatment, and destroyed bases and sites abroad. Toxic fallout, hives, and extreme outdoor temperatures build deterrence while they last and leave a fading effect.
-
-Optional effects give deterred colonies fewer raids, traders and visitors, make raiders retreat sooner, and let factions weigh their own dead more heavily. The Smart preset gives pirates, insects, and mechanoids their own fears.
-
-Open the shield beside World to inspect each meter or see the colony's history. Tune growth and fading with a live graph, adjust biome and island factors, or give factions different settings. Graves and stockpiles can also sort humanlike corpses by whether they count toward deterrence, status at death, and individual faction.
-
-Requires RimWorld 1.6 and Harmony. The core mod works without DLC. Existing Antiwealth saves and settings are supported.</description>
+Deterred colonies face smaller raids, while buildings, goods, and trade prices keep their usual value. Optionally, raids also come less often and raiders retreat after fewer losses. Open the shield beside World to see what counts, and tune each source, fade time, and faction in the settings.</description>
 </ModMetaData>

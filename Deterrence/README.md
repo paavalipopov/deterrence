@@ -64,7 +64,7 @@ Requires RimWorld 1.6 and Harmony. Core mechanics need no DLC; pollution uses Bi
 
 Close RimWorld and run **Update-Deterrence.bat** beside the Deterrence folder. Use `--check` for a read-only preflight. The updater backs up the previous local copy outside Mods and installs the compiled mod.
 
-For manual installation, move the old **Antiwealth** folder outside Mods and copy **Deterrence** into Mods. Enable **Deterrence** after Harmony and load the colony with the current mod list. Version 0.12.0 uses package ID `pavel.deterrence`. Older save data and settings are read automatically. Named presets stay in the same Deterrence presets folder.
+For manual installation, copy **Deterrence** into Mods. Enable **Deterrence** after Harmony and load the colony with the current mod list. The package ID is `dog.deterrence`. Named presets stay in the same Deterrence presets folder.
 
 ## Verification
 

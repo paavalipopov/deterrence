@@ -26,7 +26,7 @@ Graves, sarcophagi, and stockpiles also gain three filters under **Storage → C
 2. Copy the inner `Deterrence` folder into your RimWorld `Mods` folder. The installed path should end in `Mods/Deterrence/About/About.xml`.
 3. Enable **Harmony**, then **Deterrence**, and restart RimWorld.
 
-On Windows with the default Steam installation, you can close the game and run `Update-Deterrence.bat` from the extracted folder instead. It backs up an existing installation. When upgrading from Antiwealth, the updater moves the old local installation into a dated backup. For a manual upgrade, move the old Antiwealth folder outside Mods first. Enable Deterrence (`pavel.deterrence`) after Harmony, then load your colony with the current mod list. Your meters, burial filters, presets, and settings carry over.
+On Windows with the default Steam installation, you can close the game and run `Update-Deterrence.bat` from the extracted folder instead. It backs up an existing installation. Enable Deterrence (`dog.deterrence`) after Harmony, then load your colony with the current mod list. Your meters, burial filters, presets, and settings carry over.
 
 ## Guides and development
 
