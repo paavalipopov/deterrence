@@ -6,7 +6,7 @@ $mods = (Resolve-Path -LiteralPath (Join-Path $game 'Mods')).Path
 $target = Join-Path $mods 'Deterrence'
 function Assert-Deterrence($folder) {
     $metadata = [xml][IO.File]::ReadAllText((Join-Path $folder 'About\About.xml'))
-    if ($metadata.ModMetaData.packageId -ne 'pavel.deterrence') { throw "Unexpected mod at $folder" }
+    if ($metadata.ModMetaData.packageId -notin 'dog.deterrence','pavel.deterrence') { throw "Unexpected mod at $folder" }
 }
 Assert-Deterrence $source
 if ($source -eq $target -or !(Test-Path -LiteralPath (Join-Path $source 'Assemblies\Deterrence.dll'))) { throw 'Run this from the built development checkout.' }

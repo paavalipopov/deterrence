@@ -16,7 +16,7 @@ if (Test-Path -LiteralPath $Profile) {throw 'Use a new test profile.'}
 $config=Join-Path $Profile Config
 New-Item -ItemType Directory -Path $config,$about,$assemblies -Force|Out-Null
 '<ModMetaData><name>Deterrence in-game checks</name><author>Local tests</author><packageId>local.deterrenceingametest</packageId><supportedVersions><li>1.6</li></supportedVersions></ModMetaData>'|Set-Content (Join-Path $about 'About.xml')
-'<ModsConfigData><version>1.6.4871 rev590</version><activeMods><li>brrainz.harmony</li><li>ludeon.rimworld</li><li>ludeon.rimworld.royalty</li><li>ludeon.rimworld.ideology</li><li>ludeon.rimworld.biotech</li><li>pavel.deterrence</li><li>local.deterrenceingametest</li></activeMods><knownExpansions/></ModsConfigData>'|Set-Content (Join-Path $config 'ModsConfig.xml')
+'<ModsConfigData><version>1.6.4871 rev590</version><activeMods><li>brrainz.harmony</li><li>ludeon.rimworld</li><li>ludeon.rimworld.royalty</li><li>ludeon.rimworld.ideology</li><li>ludeon.rimworld.biotech</li><li>dog.deterrence</li><li>local.deterrenceingametest</li></activeMods><knownExpansions/></ModsConfigData>'|Set-Content (Join-Path $config 'ModsConfig.xml')
 
 # Install the checkout's assembly into the copy, then compile the test mod against it.
 $cloneMod=Join-Path $TestGame 'Mods\Deterrence'

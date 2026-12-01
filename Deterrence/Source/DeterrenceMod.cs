@@ -14,7 +14,7 @@ namespace Deterrence
         public DeterrenceMod(ModContentPack content) : base(content)
         {
             EquationDirectory = System.IO.Path.Combine(content.RootDir, "Textures/UI/Deterrence/Equations");
-            PatchEachClass(new Harmony("pavel.deterrence"));
+            PatchEachClass(new Harmony("dog.deterrence"));
             LegacyIdentity.ImportSettings(content.FolderName);
             Settings = GetSettings<DeterrenceSettings>();
             Settings.Sanitize();

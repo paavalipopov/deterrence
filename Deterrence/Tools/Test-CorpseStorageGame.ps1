@@ -39,7 +39,7 @@ if ($AdaptiveStorageMod) {
     Copy-Item -LiteralPath (Join-Path $project 'Tests\AdaptiveStorageFixture.xml') -Destination $defs -Force
     $extra+='<li>adaptive.storage.framework</li>'
 }
-("<ModsConfigData><version>1.6.4871 rev590</version><activeMods><li>brrainz.harmony</li><li>ludeon.rimworld</li>$extra<li>pavel.deterrence</li><li>local.deterrencestoragetest</li></activeMods><knownExpansions/></ModsConfigData>")|Set-Content (Join-Path $config 'ModsConfig.xml')
+("<ModsConfigData><version>1.6.4871 rev590</version><activeMods><li>brrainz.harmony</li><li>ludeon.rimworld</li>$extra<li>dog.deterrence</li><li>local.deterrencestoragetest</li></activeMods><knownExpansions/></ModsConfigData>")|Set-Content (Join-Path $config 'ModsConfig.xml')
 $cloneMod=Join-Path $TestGame 'Mods\Deterrence'
 foreach($name in 'Assemblies\Deterrence.dll','About\About.xml'){Copy-Item -LiteralPath (Join-Path $project $name) -Destination (Join-Path $cloneMod $name) -Force}
 $managed=Join-Path $TestGame 'RimWorldWin64_Data\Managed'

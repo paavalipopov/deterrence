@@ -2,6 +2,7 @@
 
 ## 0.14.0
 
+- The package ID is now `dog.deterrence`. After updating, enable Deterrence again in the mod list; saves and settings carry over.
 - The Remains meter and settings tab are now **Warnings**, since they also hold kept organs and defenses.
 - Misc is now **Options**, placed after Hazards. It also holds **Colony size scaling** and **Faction overrides**, moved from Formula, and the new quest, arrival and raider settings.
 - The built-in Defaults preset is now **Flat**.

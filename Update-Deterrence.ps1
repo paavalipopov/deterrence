@@ -23,7 +23,7 @@ function Assert-OrdinaryFolder($path) {
 }
 
 if ($source -eq $target -or $source -eq $legacy) { throw 'Extract the download outside the installed mod folders.' }
-if ((Read-ModId $source) -ne 'pavel.deterrence') { throw "Unexpected source mod in $source" }
+if ((Read-ModId $source) -ne 'dog.deterrence') { throw "Unexpected source mod in $source" }
 foreach ($name in $required) {
     if (!(Test-Path -LiteralPath (Join-Path $source $name) -PathType Leaf)) { throw "Missing source file: $name" }
 }
@@ -31,8 +31,8 @@ Assert-OrdinaryFolder $mods
 foreach ($folder in $legacy,$target) {
     if (!(Test-Path -LiteralPath $folder)) { continue }
     Assert-OrdinaryFolder $folder
-    $expected = if ($folder -eq $legacy) { 'pavel.antiwealth' } else { 'pavel.deterrence' }
-    if ((Read-ModId $folder) -ne $expected) { throw "Unexpected mod in $folder" }
+    $expected = if ($folder -eq $legacy) { @('pavel.antiwealth') } else { @('dog.deterrence','pavel.deterrence') }
+    if ((Read-ModId $folder) -notin $expected) { throw "Unexpected mod in $folder" }
 }
 $ids = @($source,$target,$legacy | ForEach-Object {
     $file = Join-Path $_ 'About\PublishedFileId.txt'

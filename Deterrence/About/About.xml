@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Deterrence</name>
-  <author>paavalipopov</author>
-  <packageId>pavel.deterrence</packageId>
+  <author>Dog</author>
+  <packageId>dog.deterrence</packageId>
   <modVersion>0.14.0</modVersion>
   <supportedVersions><li>1.6</li></supportedVersions>
   <modIconPath>UI/Buttons/MainButtons/Deterrence</modIconPath>
   <modDependencies>
     <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li>
   </modDependencies>
-  <incompatibleWith><li>pavel.antiwealth</li></incompatibleWith>
+  <incompatibleWith><li>pavel.antiwealth</li><li>pavel.deterrence</li></incompatibleWith>
   <loadAfter><li>brrainz.harmony</li><li>cn.theresnothinghere</li></loadAfter>
   <url>https://github.com/paavalipopov/deterrence</url>
   <description>Would you raid a colony whose last attackers are buried outside the walls?
