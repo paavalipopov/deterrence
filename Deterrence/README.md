@@ -4,7 +4,7 @@ Danger and its lingering reputation reduce the wealth used to size outside threa
 
     Threat = max(0, Base - Deterrence) × k_biome × k_island
 
-Read the [illustrated guide](Deterrence-Guide.html), [editable guide](Deterrence-Guide.md), or [vocabulary](VOCABULARY.md). The [original first draft](docs/Antiwealth-Description-First-Draft.md) is unchanged and historical.
+Read the [illustrated guide](Deterrence-Guide.html), [editable guide](Deterrence-Guide.md), or [vocabulary](docs/archive/VOCABULARY.md). Older checklists, reviews and drafts are kept in [docs/archive](docs/archive).
 
 ## Three meters
 
@@ -70,6 +70,6 @@ For manual installation, copy **Deterrence** into Mods. Enable **Deterrence** af
 
 Build.ps1 compiles against installed RimWorld and Harmony assemblies. Test.ps1 checks island geography and factor math. Tools/Test-Integration.ps1 also checks the compact button definition, preset isolation, and storyteller budget handling. See [0.9.0 checks](TESTING-0.9.md) for the in-game pass.
 
-The [corpse storage checklist](TESTING-0.11.0.md) includes the disposable-colony test for hauling, storage groups, grave assignments, and save/load.
+The [corpse storage checklist](docs/archive/TESTING-0.11.0.md) includes the disposable-colony test for hauling, storage groups, grave assignments, and save/load.
 
-[Release changes](CHANGELOG.md), [design decisions](Deterrence-Design-Review.md), and earlier [organ checks](TESTING-0.5.1.md) are included. Generate chart data using the Tests project's --export-example and --export-violence options, then run Tools/Build-Guide.py. Charts use the actual C# calculation functions.
+[Release changes](CHANGELOG.md), [design decisions](docs/archive/Deterrence-Design-Review.md), and earlier [organ checks](docs/archive/TESTING-0.5.1.md) are included. Generate chart data using the Tests project's --export-example and --export-violence options, then run Tools/Build-Guide.py. Charts use the actual C# calculation functions.

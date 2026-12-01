@@ -33,7 +33,7 @@ On Windows with the default Steam installation, you can close the game and run `
 - [Player guide](Deterrence/Deterrence-Guide.md)
 - [Settings, presets, and compatibility](Deterrence/README.md)
 - [Changelog](Deterrence/CHANGELOG.md)
-- [Corpse storage test checklist](Deterrence/TESTING-0.11.0.md)
+- [Corpse storage test checklist](Deterrence/docs/archive/TESTING-0.11.0.md)
 
 The compiled mod is included in `Deterrence/Assemblies`. To build from source on Windows, install the .NET 10 SDK and run the following in PowerShell with paths to your RimWorld 1.6 installation and Harmony assembly.
 
