@@ -10,7 +10,7 @@
 - Added the built-in **Smart** preset. Waster pirates ignore pollution and toxic hazards, insects ignore remains and reputation, and mechanoids ignore hazards.
 - Faction profiles now also size infestations (Insect) and mech clusters and crashed ship parts (Mechanoid).
 - Kept bodies pass their total value through the hazard growth curve, so large graveyards count less per body. Existing colonies see their remains total recalculated on load. A removed body fades its marginal contribution.
-- In the meters, click a body, organ or defense row to select it, or the grave or container holding it, without closing the window. This replaces the locator arrow button. Bodies are listed from least to most deterrence.
+- In the meters, click a body, organ or defense row to select it, or the grave or container holding it, without closing the window. This replaces the locator arrow button. Bodies are listed from least to most deterrence. State and Change are merged into one Status column: daily growth, Kept, Present or Buried, and how long fading has left.
 - Hazard tooltips in the meters compare raw exposure and the raw daily rate with what counts after the slowdown, for each hazard, each group and the Hazards total.
 - Added **Deter outsider arrivals** under Options. Raids, and traders and visitors, arrive at vanilla rate × (1 − s (1 − r)^p), where r = Threat / Base for the faction that is coming. On by default.
 - Added **Raid wiped out** under Reputation: when no member of a hostile group escapes, Reputation gains 0.5 x what their deaths earned, 1.5 times in all.
