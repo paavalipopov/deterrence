@@ -496,7 +496,7 @@ internal static class Program
             Require(groups[0].Kind == MeterKind.HostileRemains && groups[0].Present==2 && groups[0].Fading==1, "Wrong remains summary");
             var tree = MeterTree.Build(groups, new[] { new OrganStockValues { Key="item:1", Label="Lung", Credit=750, MarketValue=1000, Count=1 } }, 1);
             Equal(3650, MeterTree.All(tree).Where(n=>n.Children.Count==0).Sum(n=>n.Credit));
-            Require(MeterTree.All(tree).Any(n=>n.State=="Buried"), "Burial state lost");
+            Require(MeterTree.All(tree).Any(n=>n.Status=="Buried"), "Burial state lost");
         });
         Check("bodies are listed from least to most deterrence", () =>
         {
@@ -608,7 +608,7 @@ internal static class Program
                 new LedgerValues { Key="organs:1",SourceKey="organs:local",MapId=1,Active=true,Balance=750 }};
             var stock=new[] {new OrganStockValues { Key="item:4",Label="Lung",TargetId=44,Credit=750,MarketValue=1000,Count=1 }};
             var roots=MeterTree.Build(MeterGrouping.Build(values,1),stock,0);
-            Require(MeterTree.All(roots).Any(n=>n.TargetId==33 && n.State=="Buried"),"Buried-body target missing");
+            Require(MeterTree.All(roots).Any(n=>n.TargetId==33 && n.Status=="Buried"),"Buried-body target missing");
             Require(MeterTree.All(roots).Any(n=>n.TargetId==44),"Organ target missing");
             Require(roots.Count==3 && roots[2].Label=="Hazards","Main vocabulary groups missing");
         });

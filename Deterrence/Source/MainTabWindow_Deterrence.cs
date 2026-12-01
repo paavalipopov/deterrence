@@ -96,7 +96,7 @@ namespace Deterrence
             if (rowsDirty) { visibleRows = MeterTree.Visible(nodes, expanded); rowsDirty = false; }
             var rows = visibleRows;
             float width = inRect.width - 20;
-            DrawRow(new Rect(0, tableTop, width, 28), "Meter", "State", "Deterrence", "Change", 0);
+            DrawRow(new Rect(0, tableTop, width, 28), "Meter", "Deterrence", "Status", 0);
             Widgets.DrawLineHorizontal(0, tableTop + 29, width);
             Rect outer = new Rect(0, tableTop + 36, inRect.width, Math.Max(0, inRect.height - tableTop - 78));
             Rect view = new Rect(0, 0, width, Math.Max(outer.height, rows.Count * 40 + 8));
@@ -126,8 +126,8 @@ namespace Deterrence
                     if (Mouse.IsOver(row) && Event.current.type == EventType.Repaint) GenDraw.DrawArrowPointingAt(visibleTarget.DrawPos);
                     if (Widgets.ButtonInvisible(row)) CameraJumper.TryJumpAndSelect(visibleTarget);
                 }
-                DrawRow(row, node.Label, node.State, Money(node.Credit), node.Change, indent + 31);
-                Rect labelHit = new Rect(row.x + indent + 30, row.y, Math.Max(0, row.width * 0.45f - indent - 30), row.height);
+                DrawRow(row, node.Label, Money(node.Credit), node.Status, indent + 31);
+                Rect labelHit = new Rect(row.x + indent + 30, row.y, Math.Max(0, row.width * 0.5f - indent - 30), row.height);
                 TooltipHandler.TipRegion(row, node.Label + "\n" + node.Tip + (visibleTarget != null ? "\n\nClick to select it on the map." : ""));
                 if (node.Children.Count > 0 && Widgets.ButtonInvisible(labelHit)) Toggle(node.Key);
             }
@@ -148,15 +148,14 @@ namespace Deterrence
 
         private void Toggle(string key) { if (!expanded.Add(key)) expanded.Remove(key); rowsDirty = true; }
 
-        private static void DrawRow(Rect rect, string label, string state, string credit, string change, float indent)
+        private static void DrawRow(Rect rect, string label, string credit, string status, float indent)
         {
-            float first = rect.width * 0.45f, second = rect.width * 0.15f, third = rect.width * 0.17f;
+            float first = rect.width * 0.5f, second = rect.width * 0.17f;
             Text.Anchor = TextAnchor.MiddleLeft;
             Widgets.Label(new Rect(rect.x + indent + 4, rect.y, Math.Max(0, first - indent - 8), rect.height),
                 (label ?? "").Truncate(Math.Max(0, first - indent - 8)));
-            Widgets.Label(new Rect(rect.x + first, rect.y, second - 4, rect.height), state ?? "");
-            Widgets.Label(new Rect(rect.x + first + second, rect.y, third - 4, rect.height), credit ?? "");
-            Widgets.Label(new Rect(rect.x + first + second + third, rect.y, rect.width - first - second - third - 34, rect.height), change ?? "");
+            Widgets.Label(new Rect(rect.x + first, rect.y, second - 4, rect.height), credit ?? "");
+            Widgets.Label(new Rect(rect.x + first + second, rect.y, rect.width - first - second - 34, rect.height), status ?? "");
             Text.Anchor = TextAnchor.UpperLeft;
         }
 
