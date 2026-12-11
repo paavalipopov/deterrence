@@ -11,7 +11,7 @@
   </modDependencies>
   <incompatibleWith><li>pavel.antiwealth</li><li>pavel.deterrence</li></incompatibleWith>
   <loadAfter><li>brrainz.harmony</li><li>cn.theresnothinghere</li></loadAfter>
-  <url>https://github.com/paavalipopov/deterrence</url>
+  <url>https://github.com/paavalipopov/mods/tree/main/RimWorld/Deterrence</url>
   <description>Would you raid a colony whose last attackers are buried outside the walls?
 
 Deterrence lowers the wealth the storyteller uses to size threats when your colony looks dangerous to attack. Hostile bodies, even buried ones, and your turrets and traps count while they stay. Reputation builds from hostile deaths, prisoner treatment, and destroyed bases and sites abroad, then fades. Toxic fallout, hives, and extreme outdoor temperatures build up while they last and fade afterwards.
