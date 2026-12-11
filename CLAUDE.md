@@ -2,6 +2,8 @@
 
 RimWorld 1.6 mod that lowers the wealth the storyteller uses to size threats. Three meters count toward deterrence: Warnings (bodies, kept organs, turrets and traps), Reputation and Hazards. Harmony is the only dependency.
 
+Development happens in `RimWorld/Deterrence` of `paavalipopov/mods`. `git subtree push` sends it to this repository's `next-version` branch, where the Build workflow builds and tests it; the `mods` root `CLAUDE.md` has the steps.
+
 ## Layout
 
 - `Deterrence/` is the mod folder: `About`, `Assemblies`, `Defs`, `Textures`, `Source` (C#), `Tests`, `Tools`.
@@ -32,7 +34,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
     ```
 - On the main PC the same scripts use the Steam install and the Workshop copy of Harmony.
 - In-game checks: `Tools\Run-InGameChecks.ps1` runs each check in a fresh game copy and profile under `C:\RimTest\runs`, and compares arrivals and retreat against the same run with the setting off.
-- Workshop upload: `Tools\Stage-Release.ps1` swaps the development link for a clean copy. After uploading in game, `-Restore` saves `About\PublishedFileId.txt` to the checkout and links it again.
+- Workshop upload: `Tools\Stage-Release.ps1` puts a clean copy in the game's `Mods\Deterrence`. It removes a development link there, or moves an earlier copy to `ModBackups`. `-Restore` links the checkout again instead.
 
 ## Automatic build
 
@@ -43,7 +45,7 @@ Run these from `C:\RimTest\repo\Deterrence`. `Build.ps1` and `Tools\Inspect-Api.
 
 ## Current state
 
-- `main` holds 0.14.0. New work goes on `next-version`, which the Build workflow builds and tests.
+- `main` holds 0.14.0. New work arrives on `next-version` from `paavalipopov/mods`, and the Build workflow builds and tests it.
 - 0.14.0 passed the unit, integration, headless storage and all six in-game checks (`Tools\Run-InGameChecks.ps1`, 2026-11-30).
 - Published on the Steam Workshop as item 3849313613. `About\PublishedFileId.txt` holds the ID; later uploads need it.
 - Open work:
