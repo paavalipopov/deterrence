@@ -13,26 +13,39 @@ if (Get-Process -Name RimWorldWin64 -ErrorAction SilentlyContinue) { throw 'Clos
 $installed = Get-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue
 $linked = $installed -and ($installed.Attributes -band [IO.FileAttributes]::ReparsePoint)
 
-# Keep the Workshop ID from the upload, then link the checkout again
-if ($Restore) {
-    if (!$installed -or $linked) { throw "No release copy at $target" }
+# Keep the Workshop ID that an upload wrote into the release copy
+function Save-WorkshopId {
     $uploaded = Join-Path $target $idFile
     $kept = Join-Path $source $idFile
     if ((Test-Path -LiteralPath $uploaded) -and !(Test-Path -LiteralPath $kept)) {
         Copy-Item -LiteralPath $uploaded -Destination $kept
         Write-Output "Saved the Workshop ID to $kept. Commit it."
     }
+}
 
+# Link the checkout again
+if ($Restore) {
+    if (!$installed -or $linked) { throw "No release copy at $target" }
+    Save-WorkshopId
     & (Join-Path $PSScriptRoot 'Link-DevelopmentMod.ps1') -GameRoot $game
     return
 }
 
-# Replace only the development link, never an installed copy
-if (!$linked -or $installed.Target -notcontains $source) { throw "Expected the development link at $target. Run with -Restore first if a release copy is there." }
 foreach ($name in $shipped) {
     if (!(Test-Path -LiteralPath (Join-Path $source $name))) { throw "Missing $name" }
 }
-[IO.Directory]::Delete($target)
+
+# Remove a development link, or move an earlier Deterrence copy to ModBackups
+if ($linked) { [IO.Directory]::Delete($target) }
+elseif ($installed) {
+    $metadata = [xml][IO.File]::ReadAllText((Join-Path $target 'About\About.xml'))
+    if ($metadata.ModMetaData.packageId -notin 'dog.deterrence','pavel.deterrence') { throw "Unexpected mod at $target" }
+    Save-WorkshopId
+    $backup = Join-Path $game ('ModBackups\Deterrence\release-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    New-Item -ItemType Directory -Path $backup | Out-Null
+    Move-Item -LiteralPath $target -Destination $backup
+    Write-Output "Previous copy saved in $backup"
+}
 
 # Copy the shipped files without build symbols
 New-Item -ItemType Directory -Path $target | Out-Null
@@ -41,4 +54,4 @@ foreach ($name in $shipped) {
 }
 Get-ChildItem -LiteralPath $target -Recurse -Filter *.pdb | Remove-Item
 
-Write-Output "Release copy ready at $target. Upload it in game, then run this with -Restore."
+Write-Output "Release copy ready at $target."
